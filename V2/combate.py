@@ -1,6 +1,6 @@
 import random
 import sys 
-from util import limpar_tela, barra_hp, barra_mp, barra_furia, largura, acampamento_ativo, set_acampamento
+from util import Cores, limpar_tela, barra_hp, barra_mp, barra_furia, largura, acampamento_ativo, set_acampamento
 from itens import usaritem
 from magias import usarmagia, listamagias
 from habilidades import usarfoco , listahabilidades
@@ -11,21 +11,27 @@ def combateini(heroi, inimigo):   # Heroi e inimigo dentro do parenteses, recebe
 
     while True:
         limpar_tela()
-        print("======Um inimigo apareceu!======\n")
+        print(f"{Cores.VERMELHO}======Um inimigo apareceu!======{Cores.RESET}\n")
         inimigo.mostrar_status()
-        escolha = input("\nQual sua decisão? \n[1] - Lutar\n[2] - Fugir (Chance de 50%)\n")
+        escolha = input("\n  Qual sua decisão? \n[1] - Lutar\n[2] - Fugir (Chance de 50%)\n")
+
         if escolha == "1":
+                
                 combatesys(heroi, inimigo)          # Como o combateINI já recebeu os dados, aqui só peço para ele compartilhar os dados com a outra função
                 return
+
         elif escolha == "2":
             testefugir = random.randint(1, 10) 
+
             if testefugir >= 5:
-                print("Você fugiu com sucesso")
-                input("Pressione ENTER para continuar...")
+                print("  Você fugiu com sucesso")
+                input("  Pressione ENTER para continuar...")
                 break
+
             else:
-                print("Você não conseguiu fugir e terá que lutar")
-                input("Pressione ENTER para continuar...")
+
+                print("  Você não conseguiu fugir e terá que lutar")
+                input("  Pressione ENTER para continuar...")
                 combatesys(heroi, inimigo)
                 return
 
@@ -44,11 +50,11 @@ def combatehud(heroi, inimigo):
 
     if heroi.contador_gelo > 0:
         if heroi.contador_gelo == 1:
-            print("\nVocê será paralisado no próximo turno!")
+            print("\n  Você será paralisado no próximo turno!")
         else:
-            print(f"\nTurnos até ser paralisado: {heroi.contador_gelo - 1}")
+            print(f"\n  Turnos até ser paralisado: {heroi.contador_gelo - 1}")
     elif heroi.contador_gelo == 0 and inimigo.skill_stun:
-        print("\nVocê será paralisado agora!")
+        print("\n  Você será paralisado agora!")
 
 def combatesys(heroi, inimigo):
     while True:
@@ -58,14 +64,14 @@ def combatesys(heroi, inimigo):
             turnojogador = False
 
             if heroi.turnos_stun >= 1:      # Paralisado: o menu nem aparece
-                print("\nVocê está paralisado e não consegue agir nesse turno!")
-                input("\nPressione ENTER para continuar...")
+                print("\n  Você está paralisado e não consegue agir nesse turno!")
+                input("\n  Pressione ENTER para continuar...")
                 heroi.turnos_stun -= 1
                 turnojogador = True         # O turno passa e o inimigo ataca
 
             else:   # Sistema padrão escolhas jogador
-                print("\nQual sua decisão?")
-                lutar = input("\n[1] - Atacar\n[2] - Defender\n[3] - Lançar Magia\n[4] - Usar Item (Não passa o turno)\n[5] - Usar Habilidade\n")
+                print("\n  Qual sua decisão?")
+                lutar = input(f"\n  [1] Atacar [2] Defender [3] Lançar Magia [4] Usar Item [5] - Usar Habilidade\n")
 
                 if lutar == '1':
                     turnojogador = True
@@ -80,21 +86,21 @@ def combatesys(heroi, inimigo):
                     if heroi.mana >= 18:
                         turnojogador = usarmagia(heroi, inimigo)
                     else:
-                        print("\nVocê precisa de pelo menos 25 de mana!")
-                        input("\nPressione ENTER para continuar...")
+                        print("\n  Você precisa de pelo menos 25 de mana!")
+                        input("\n  Pressione ENTER para continuar...")
 
                 elif lutar == '4':
-                    usaritem(heroi)
+                    turnojogador = usaritem(heroi)      # Agora gasta o turno. Antes a poção era de graça e dava pra curar e atacar no mesmo turno
 
                 elif lutar == "5":
                     if heroi.foco >= 25:
                         global usou_habilidade
                         turnojogador = usarfoco(heroi, inimigo)
-                        usou_habilidade = True
+                        usou_habilidade = turnojogador # Agora só ativa se o turno do jogador for ativado
 
                     else:
-                        print("\nVocê precisa de pelo menos 25 de fúria!")
-                        input("\nPressione ENTER para continuar...")
+                        print("\n  Você precisa de pelo menos 25 de fúria!")
+                        input("\n  Pressione ENTER para continuar...")
 
             if turnojogador and inimigo.vida > 0:           # Comando de ataque inimigo dentro da classe dele
                 inimigo.atacar(heroi)     # Foco do heroi é gerado no comando de atacar do inimigo / Assim caso a ação se repita, o foco gera também
@@ -119,16 +125,16 @@ def combatesys(heroi, inimigo):
                     heroi.vida = heroi.vidamax // 2
                     heroi.removeritem(pedra)
                     print(f"\n[{pedra.nome}] brilha e se desfaz!")
-                    print(f"Você revive com {heroi.vida}/{heroi.vidamax} de HP.")
-                    input("Pressione ENTER para continuar...")
+                    print(f"  Você revive com {heroi.vida}/{heroi.vidamax} de HP.")
+                    input("  Pressione ENTER para continuar...")
                     # Continua o combate: reentra no while
                     continue
                     
                 else:
-                    print("\nSeu HP foi reduzido a 0, Você perdeu...\n[GAME OVER]\n")
+                    print("\n  Seu HP foi reduzido a 0, Você perdeu...\n[GAME OVER]\n")
 
                     while True:
-                        escolha3 = input("Continuar? (s/n)")
+                        escolha3 = input("  Continuar? (s/n)")
                         if escolha3 == "s":
                             from util import reiniciar_jogo
                             reiniciar_jogo()        # Volta para a tela inicial (Novo Jogo / Carregar) com o jogo zerado
@@ -136,7 +142,7 @@ def combatesys(heroi, inimigo):
                             sys.exit()
 
                         else:
-                            print("Comando invalido")
+                            print("  Comando invalido")
 
             # Logica vecer batalha 
 
@@ -144,13 +150,13 @@ def combatesys(heroi, inimigo):
                 inimigo.skill_stun = False
                 limpar_tela()
 
-                print(f"\nVocê derrotou o inimigo e recebeu {inimigo.ouro} de OURO e {inimigo.xp} de XP")
+                print(f"\n  Você derrotou o inimigo e recebeu {Cores.AMARELO}{inimigo.ouro} de OURO{Cores.RESET} e {inimigo.xp} de XP")
 
                 heroi.ouro += inimigo.ouro
                 heroi.xp += inimigo.xp
                 heroi.foco = 0
 
-                input("\nPressione ENTER para continuar...\n")
+                input("\n  Pressione ENTER para continuar...\n")
 
                 heroi.subirnivel(listahabilidades, listamagias)
 
@@ -165,12 +171,17 @@ def combatesys(heroi, inimigo):
 
                     while True:
                         limpar_tela()
-                        print("=" * 54)
-                        print(f"ACAMPAMENTO".center(54))
-                        print("=" * 54)
-                        print("Depois da batalha, você encontra um local para acampar...")
-                        print("[1] - Acampar (Restaura 30% HP/MP) Risco de evento")
-                        print("[2] - Voltar")
+                        
+                        from util import LARGURA
+                        C, R = Cores.CIANO, Cores.RESET
+
+                        print(f"{C}╔" + "═" * LARGURA + f"╗{R}")
+                        print(f"{C}║{R}" + "acampamento".upper().center(LARGURA) + f"{C}║{R}")
+                        print(f"{C}╚" + "═" * LARGURA + f"╝{R}")
+                        print()
+                        print("  Depois da batalha, você encontra um local para acampar...")
+                        print("  [1] - Acampar (Restaura 30% HP/MP) Risco de evento")
+                        print("  [2] - Voltar")
 
                         escolha = input("\nOque fazer? ")
 
@@ -182,7 +193,7 @@ def combatesys(heroi, inimigo):
                             return
 
                         else:
-                            print("Opção invalida")
-                            input("\nPressione ENTER para continuar...")
+                            print("  Opção invalida")
+                            input("\n  Pressione ENTER para continuar...")
 
                 return

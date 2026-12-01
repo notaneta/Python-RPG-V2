@@ -49,50 +49,50 @@ poçoes = [
     Pocao("8", "Pedra da Vida", 0, 350, 1, "Revive automaticamente com 50% da vida ao morrer (consumida ao usar)", tipo="revive"),
 ]
 
-def usaritem(heroi):
+def usaritem(heroi):     # Devolve True se usou um item (gasta o turno) e False se voltou sem usar nada
     while True:
         print("Qual item do seu inventário usar?")
         heroi.mostrar_inventario_pocoes()
-        escolha = input("Digite o número do item que deseja usar ou digite 0 para sair...")
+        escolha = input("\n  Digite o número do item que deseja usar ou digite [0] para sair:\n")
 
         if escolha == "0":
-            return
+            return False
 
         if not escolha.isdigit():
-            print("Digite apenas números!")
-            input("Pressione ENTER para continuar...")
+            print("  Digite apenas números!")
+            input("  Pressione ENTER para continuar...")
             continue
 
         indice = int(escolha) - 1
 
         if not (0 <= indice < len(heroi.inventario)):
-            print("Item inválido.")
-            input("Pressione ENTER para continuar...")
+            print("  Item inválido.")
+            input("  Pressione ENTER para continuar...")
             continue
 
         item = heroi.inventario[indice]
 
         if item.quantidade <= 0:
-            print("Este item não pode ser usado (quantidade zero).")
-            input("Pressione ENTER para continuar...")
-            return
+            print("  Este item não pode ser usado (quantidade zero).")
+            input("  Pressione ENTER para continuar...")
+            return False
 
         if item.tipo == "vida":
             curado = min(item.cura, heroi.vidamax - heroi.vida)
             heroi.vida += curado
-            print(f"Você usou {item.nome} e recuperou {curado} de HP.")
+            print(f"  Você usou {item.nome} e recuperou {curado} de HP.")
         elif item.tipo == "mana":
             restaurado = min(item.cura, heroi.manamax - heroi.mana)
             heroi.mana += restaurado
-            print(f"Você usou {item.nome} e recuperou {restaurado} de MP.")
+            print(f"  Você usou {item.nome} e recuperou {restaurado} de MP.")
         elif item.tipo == "revive":
-            print("A Pedra da Vida só é ativada automaticamente ao morrer.")
-            input("Pressione ENTER para continuar...")
+            print("  A Pedra da Vida só é ativada automaticamente ao morrer.")
+            input("  Pressione ENTER para continuar...")
             continue
 
         heroi.removeritem(item)
-        input("Pressione ENTER para continuar...")
-        return
+        input("  Pressione ENTER para continuar...")
+        return True
 
 
 class Amuletos_Ataque:

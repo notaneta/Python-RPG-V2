@@ -1,4 +1,4 @@
-from util import limpar_tela
+from util import limpar_tela, Cores
 from habilidades import listahabilidades
 from copy import deepcopy
 
@@ -29,24 +29,28 @@ class Personagem:
         self.turnos_stun = 0
 
     def mostrar_status(self):
-        print(f"============ {self.nome.upper()} ============")
-        print(f"Vida: {int(self.vida)}/{self.vidamax}   Mana: {int(self.mana)}/{self.manamax}")
-        print(f"Ataque: {self.ataque}      Defesa: {self.defesa}")
-        print(f"Ouro: {self.ouro}        Nível: {self.nivel}")    
+        print(f"  ============ {self.nome.upper()} ============")
+        print(f"  Vida: {int(self.vida)}/{self.vidamax}   Mana: {int(self.mana)}/{self.manamax}")
+        print(f"  Ataque: {self.ataque}      Defesa: {self.defesa}")
+        print(f"{Cores.AMARELO}  Ouro: {self.ouro}{Cores.RESET}        Nível: {self.nivel}")    
+        input("\nPressione ENTER para continuar...")
+        limpar_tela()
+        
 
     def subirnivel(self, listahabilidades, listamagias): 
         from habilidades import listahabilidades
         from magias import listamagias
         while self.xp >= self.xplevel:
-            self.vidamax = int(self.vidamax * 1.06)
+            # Ganho fixo por nível. Antes era vida * 1.06, ataque * 1.07 e mana * 1.10, e isso multiplicava junto o bônus dos amuletos (bola de neve)
+            self.vidamax += 18
             self.vida = min(self.vidamax, self.vida + self.vidamax * 0.40)      # Recupera vida 40% ao subir de level
-            self.manamax = int(self.manamax * 1.10)
+            self.manamax += 5
             self.mana = min(self.manamax, self.mana + self.manamax * 0.40)      # Recupera mana 40% ao subir de level
-            self.ataque = int(self.ataque * 1.07)
+            self.ataque += 3
             self.defesa += 1
             self.xp -= self.xplevel
             self.nivel += 1
-            self.xplevel = int(self.xplevel * 1.30)
+            self.xplevel = int(self.xplevel * 1.22)     # Era 1.30, o herói chegava no castelo no nível 12 em vez do 15
 
             limpar_tela()
             print(f"\nParabéns você subiu para o nivel {self.nivel}!")
@@ -105,18 +109,18 @@ class Personagem:
 
     def aprendermagia(self, nova_magia):
         self.magiasaprendidas.append(nova_magia)
-        print(f"\nNova Magia aprendida: {nova_magia.nome}!")
+        print(f"\n{Cores.AZUL}Nova Magia aprendida: {nova_magia.nome}!{Cores.RESET}")
 
     def mostrarmagias(self):   
         """Exibe todas as magias que o personagem possui."""
-        print(f"\n========== MAGIAS DE {self.nome.upper()} ==========")
+        print(f"\n{Cores.AZUL}========== MAGIAS DE {self.nome.upper()} =========={Cores.RESET}")
         if not self.magiasaprendidas:
             print("Você não tem nenhuma magia.")
             print("==========================================")
             return
         for i, magia in enumerate(self.magiasaprendidas, start=1):
             print(
-                f"{i} - {magia.nome:<18} | Dano: {int(magia.dano + self.manamax * 0.3):<2} | MP {magia.custo}")
+                f"{Cores.AZUL}{i} - {magia.nome:<18}{Cores.RESET} | Dano: {int(magia.dano + self.manamax * 0.3):<2} | {Cores.AZUL}MP {magia.custo}{Cores.RESET}")
 
         print("==========================================")
 
@@ -141,13 +145,14 @@ class Personagem:
         from util import calcular_dano
         ataquefinal = calcular_dano(self.ataque, inimigo.defesa)
         inimigo.vida -= ataquefinal
-        print(f"\nVoce ataca o {inimigo.nome} com sua espada e causa {ataquefinal} de dano.")
+        print(f"\n{self.nome} atacou o {inimigo.nome} com sua espada e causou {ataquefinal} de dano.")
         input("\nPressione ENTER para continuar...")
     
 
 class Heroi(Personagem):
     def __init__(self, nome):   #  nome, vida 180, ataque 13, defesa 7, mana 30, ouro 30, nivel 1, xp 0, xplevel 40 , foco 0):
-        super().__init__(nome, 170, 13, 7, 30, 30, 1, 0, 40, 0) # Herdou os parametros de personagem / Aqui já configuro os status inicias também
+        super().__init__(nome, 200, 18, 14, 40, 20, 1, 0, 40, 0) # Herdou os parametros de personagem / Aqui já configuro os status inicias também
+                                                                    # Ataque subiu de 14 pra 18: as lutas da floresta demoravam demais e o herói morria antes
         from vilas import vila_inicial
         self.vila_atual = vila_inicial
         import mundo  

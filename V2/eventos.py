@@ -3,19 +3,29 @@ from inimigos import boss_caverna, boss_montanhasgeladas, boss_floresta, inimigo
 from itens import poçoes
 from combate import combatesys
 from lore import dialogo, copia_heroi_dialogo, copia_heroi_dialogo2
-from util import acampamento_ativo, set_acampamento, limpar_tela, Cores
+from util import acampamento_ativo, set_acampamento, limpar_tela, Cores, LARGURA
 import progresso
 
 def acampamento(heroi):
-    print("\nVocê monta um acampamento...\n")
-    input("Pressione ENTER para continuar...\n")
+
+    limpar_tela() # Faltava () para poder rodar
+
+    C, R = Cores.CIANO, Cores.RESET
+
+    print(f"{C}╔" + "═" * LARGURA + f"╗{R}")
+    print(f"{C}║{R}" + "acampamento".upper().center(LARGURA) + f"{C}║{R}")
+    print(f"{C}╚" + "═" * LARGURA + f"╝{R}")
+    print()
+
+
+    print("\n  Você monta um acampamento...\n")
+    input("  Pressione ENTER para continuar...\n")
     cura = heroi.vidamax * 0.30
     heroi.vida = int(min(heroi.vidamax, heroi.vida + cura))
     mana = heroi.manamax * 0.30
-    heroi.mana = int(min(heroi.manamax, heroi.mana * mana))
-    print(f"Você recuperou HP {int(cura)} e MP {int(mana)}")
-    heroi.mostrar_status()
-    input("Pressione ENTER para continuar...")
+    heroi.mana = int(min(heroi.manamax, heroi.mana + mana))     # Era mana * mana: multiplicava e o acampamento sempre enchia a mana toda
+    print(f"  Você recuperou HP {int(cura)} e MP {int(mana)}\n")
+    heroi.mostrar_status()      # O mostrar_status já pede o ENTER
     teste = random.randint(1,10)
     if teste >= 3: # 70% de Chance de evento
         eventoaleatorio = random.choice([evento_bau, evento_erva, evento_emboscada, evento_fada, evento_fogueira, evento_tempestade, evento_livro, evento_pedagio_forcado, evento_assalto_noturno])
@@ -185,7 +195,7 @@ def evento_bau(heroi):
         print("  Você força o cadeado... e ele cede.")
         input("  Pressione ENTER para continuar...")
         print(f"\n  Dentro do baú, moedas antigas brilham à luz da fogueira.")
-        print(f"  Você encontrou {ganho} de ouro!")
+        print(f"  Você encontrou {Cores.AMARELO}{ganho} de ouro{Cores.RESET}!")
         input("\n  Pressione ENTER para continuar...")
 
     else:
@@ -273,94 +283,94 @@ def evento_livro(heroi):
         input("\n  Pressione ENTER para continuar...")
 
 def evento_fogueira(heroi):
-    print("\n[EVENTO] A noite está tranquila. O som da fogueira acalma sua mente.")
-    print("Você aproveita o tempo para afiar suas armas e refletir.")
+    print("\n  [EVENTO] A noite está tranquila. O som da fogueira acalma sua mente.")
+    print("  Você aproveita o tempo para afiar suas armas e refletir.")
 
     heroi.xp += 10
-    print("Você ganhou +10 de XP pela meditação!")
+    print("  Você ganhou +10 de XP pela meditação!")
 
     # Se o herói usa Foco, recupera Foco também
     if hasattr(heroi, "foco"):
         heroi.foco = min(heroi.focomax, heroi.foco + 20)
-        print("Sua barra de FÚRIA irá começar com 20 pontos na proxima luta!")
+        print("  Sua barra de FÚRIA irá começar com 20 pontos na proxima luta!")
 
-    input("Pressione ENTER para continuar...")
+    input("  Pressione ENTER para continuar...")
 
 def evento_emboscada(heroi):
-    print("\n[EVENTO][ALERTA] Barulhos no mato! Um monstro emboscou seu acampamento! \nEle parece ter algo diferente dos demais da região!")
-    escolha = input("O que fazer?\n[1]- Pegar a espada e lutar\n[2] - Apagar a fogueira e se esconder\n")
+    print("\n  [EVENTO][ALERTA] Barulhos no mato! Um monstro emboscou seu acampamento! \nEle parece ter algo diferente dos demais da região!")
+    escolha = input("  O que fazer?\n  [1]- Pegar a espada e lutar\n  [2] - Apagar a fogueira e se esconder\n")
 
     if escolha == "1":
-        print("Você se levanta rapidamente a tempo de repelir o ataque inicial!")
-        input("\nPressione ENTER para continuar...")
+        print("  Você se levanta rapidamente a tempo de repelir o ataque inicial!")
+        input("\n  Pressione ENTER para continuar...")
         set_acampamento(False)
         inimigo = copy.deepcopy(random.choice(heroi.zona_atual.lista_inimigos))
         inimigo.ataque += 12
         combatesys(heroi, inimigo)
-        print("Você recebeu 20 de Ouro e 20 de XP adicional da luta")
+        print(f"Você recebeu {Cores.AMARELO}20 de Ouro{Cores.RESET} e 20 de XP adicional da luta")
         heroi.ouro += 20
         heroi.xp += 20
 
-        input("\nPressione ENTER para continuar...")
+        input("\n  Pressione ENTER para continuar...")
         set_acampamento(True)
 
     elif escolha == "2":
         teste = random.randint(1, 10)
         if teste > 4:
-            print("Você apagou o fogo a tempo e o monstro passou direto!")
-            input("\nPressione ENTER para continuar...")
+            print("  Você apagou o fogo a tempo e o monstro passou direto!")
+            input("\n  Pressione ENTER para continuar...")
         else:
             dano = 15
             heroi.vida -= dano
-            print(f"Você tropeçou no escuro ao se esconder e tomou {dano} de dano!")
-            input("\nPressione ENTER para continuar...")
+            print(f"  Você tropeçou no escuro ao se esconder e tomou {dano} de dano!")
+            input("\n  Pressione ENTER para continuar...")
 
 def evento_assalto_noturno(heroi):
-    print("\n[EVENTO OBRIGATÓRIO] Você acorda assustado com um barulho ao lado do seu saco de dormir!")
-    print("Um ladrão sorrateiro aproveitou seu sono profundo para cortar sua bolsa de moedas!")
+    print("\n  [EVENTO OBRIGATÓRIO] Você acorda assustado com um barulho ao lado do seu saco de dormir!")
+    print("  Um ladrão sorrateiro aproveitou seu sono profundo para cortar sua bolsa de moedas!")
 
     if heroi.ouro > 0:
         # Rouba entre 10 e 25 moedas (ou todo o ouro se tiver menos)
         perda = random.randint(10, 25)
         ouro_roubado = min(heroi.ouro, perda)
         heroi.ouro -= ouro_roubado
-        print(f"O ladrão foge rapidamente para a escuridão da noite gargalhando!")
-        print(f"Você perdeu {ouro_roubado} de ouro!")
+        print(f"  O ladrão foge rapidamente para a escuridão da noite gargalhando!")
+        print(f"  Você perdeu {Cores.AMARELO}{ouro_roubado} de ouro{Cores.RESET}!")
     else:
-        print("O ladrão mexeu nos seus bolsos, mas como você não tinha ouro, ele só te deu um chute e fugiu!")
+        print("  O ladrão mexeu nos seus bolsos, mas como você não tinha ouro, ele só te deu um chute e fugiu!")
         heroi.vida -= 10
 
-    input("\nPressione ENTER para continuar...")
+    input("\n  Pressione ENTER para continuar...")
 
 def evento_pedagio_forcado(heroi):
-    print("\n[EVENTO OBRIGATÓRIO] Três bandidos armados cercam a sua fogueira!")
-    print("Líder dos Bandidos: 'Acampando em nossas terras sem pagar a taxa?'")
+    print("\n  [EVENTO OBRIGATÓRIO] Três bandidos armados cercam a sua fogueira!")
+    print("  Líder dos Bandidos: 'Acampando em nossas terras sem pagar a taxa?'")
 
     # O valor do pedágio também sobe com o nível do herói
     valor_pedagio = heroi.nivel * 15
-    print(f"Eles exigem {valor_pedagio} moedas de ouro para deixar você passar a noite em paz.")
-    print(f"Seu Ouro atual: {heroi.ouro}")
+    print(f"  Eles exigem {Cores.AMARELO}{valor_pedagio} moedas de ouro{Cores.RESET} para deixar você passar a noite em paz.")
+    print(f"{Cores.AMARELO}  Seu Ouro atual: {heroi.ouro}{Cores.RESET}")
 
-    print(f"\n[1] - Pagar o pedágio ({valor_pedagio} Ouro)")
-    print("[2] - Recusar e LUTAR!")
+    print(f"\n  [1] - Pagar o pedágio ({Cores.AMARELO}{valor_pedagio} Ouro{Cores.RESET})")
+    print("  [2] - Recusar e LUTAR!")
 
-    escolha = input("\nQual a sua escolha?\n")
+    escolha = input("\n  Qual a sua escolha?\n")
 
     if escolha == "1":
         if heroi.ouro >= valor_pedagio:
             heroi.ouro -= valor_pedagio
-            print("\nLíder dos Bandidos: 'Sábia escolha. Tenha uma boa noite de sono... enquanto pode.'")
-            print(f"Você pagou {valor_pedagio} de ouro.")
+            print("\n  Líder dos Bandidos: 'Sábia escolha. Tenha uma boa noite de sono... enquanto pode.'")
+            print(f"  Você pagou {Cores.AMARELO}{valor_pedagio} de ouro{Cores.RESET}.")
         else:
-            print("\nLíder dos Bandidos: 'Você não tem ouro suficiente?! Então vai pagar com a própria VIDA!'")
-            input("\nPressione ENTER para puxar sua arma...")
+            print("\n  Líder dos Bandidos: 'Você não tem ouro suficiente?! Então vai pagar com a própria VIDA!'")
+            input("\n  Pressione ENTER para puxar sua arma...")
             _iniciar_luta_pedagio(heroi)
     else:
-        print("\nVocê se recusa a pagar e desembainha sua arma!")
-        input("\nPressione ENTER para iniciar a batalha...")
+        print("\n  Você se recusa a pagar e desembainha sua arma!")
+        input("\n  Pressione ENTER para iniciar a batalha...")
         _iniciar_luta_pedagio(heroi)
 
-    input("\nPressione ENTER para continuar...")
+    input("\n  Pressione ENTER para continuar...")
 
 def _iniciar_luta_pedagio(heroi):
     set_acampamento(False)
@@ -372,72 +382,72 @@ def _iniciar_luta_pedagio(heroi):
     inimigo.vidamax = heroi.nivel * 25
     inimigo.vida = inimigo.vidamax
     inimigo.ataque = heroi.nivel * 4
-    inimigo.defesa = heroi.nivel * 2
+    inimigo.defesa = min(0.4, heroi.nivel * 0.02)     # A defesa é porcentagem (0.3 = 30%). nivel * 1.5 passava de 1 e deixava ele imune, por isso só dava 1 de dano
 
     # Ajusta o ganho de recompensa proporcional ao nível
     inimigo.ouro = heroi.nivel * 12
     inimigo.xp = heroi.nivel * 20
 
-    print(f"\n O Líder Bandido (Nível {heroi.nivel}) se prepara para atacar!")
-    print(f"Status do Inimigo -> HP: {inimigo.vida} | Ataque: {inimigo.ataque} | Defesa: {inimigo.defesa}")
-    input("\nPressione ENTER para começar o combate...")
+    print(f"\n  O Líder Bandido (Nível {heroi.nivel}) se prepara para atacar!")
+    print(f"  Status do Inimigo -> HP: {inimigo.vida} | Ataque: {inimigo.ataque} | Defesa: {inimigo.defesa}")
+    input("\n  Pressione ENTER para começar o combate...")
 
     combatesys(heroi, inimigo)
     set_acampamento(True)
     
 def evento_tempestade(heroi):
-    print("\n[EVENTO OBRIGATÓRIO] O tempo vira bruscamente e uma tempestade severa atinge seu acampamento!")
-    print("Sua tenda é levada pelo vento e a chuva gelada destrói sua fogueira.")
+    print("\n  [EVENTO OBRIGATÓRIO] O tempo vira bruscamente e uma tempestade severa atinge seu acampamento!")
+    print("  Sua tenda é levada pelo vento e a chuva gelada destrói sua fogueira.")
 
     dano_tempestade = random.randint(8, 15)
     heroi.vida = max(1, heroi.vida - dano_tempestade)  # Evita matar instantaneamente
 
-    print(f"Você passa a noite no frio extremo e perde {dano_tempestade} de HP.")
+    print(f"  Você passa a noite no frio extremo e perde {dano_tempestade} de HP.")
 
     # Perda de Mana pela exaustão
     if heroi.mana >= 10:
         heroi.mana = max(0, heroi.mana - 10)
-        print("Sua energia mágica foi desgastada (-10 de MP).")
+        print("  Sua energia mágica foi desgastada (-10 de MP).")
 
-    input("\nPressione ENTER para continuar...")
+    input("\n  Pressione ENTER para continuar...")
 
 def evento_mercador(heroi): # AINDA N DECIDI O TANTO QUE CURA
-    print("\n[EVENTO] Um mercador ambulante senta ao lado da sua fogueira!")
-    print(f"Ele oferece uma Poção Especial que faz (decidir ainda quanto cura, ou oque faz) e custa {custo}.") # Modificar
+    print("\n  [EVENTO] Um mercador ambulante senta ao lado da sua fogueira!")
+    print(f"  Ele oferece uma Poção Especial que faz (decidir ainda quanto cura, ou oque faz) e custa {custo}.") # Modificar
     custo = 15
-    escolha = input("Deseja comprar?\n[1] - Sim\n[2] - Não\n")
+    escolha = input("  Deseja comprar?\n[1] - Sim\n[2] - Não\n")
     if escolha == "1":
         if heroi.ouro >= custo: # Preço do item
             heroi.ouro -= custo     # Quanto tira
             heroi.vida = min(heroi.vidamax, heroi.vida + 50)
-            print("Você comprou e tomou a poção! E ")       # modificar
-            input("\nPressione ENTER para continuar...")
+            print("  Você comprou e tomou a poção! E ")       # modificar
+            input("\n  Pressione ENTER para continuar...")
         else:
-            print("Você não tem ouro suficiente...")
-            input("\nPressione ENTER para continuar...")
+            print("  Você não tem ouro suficiente...")
+            input("\n  Pressione ENTER para continuar...")
     else:
-        print("O mercador deseja boa sorte e vai embora.")
-        input("\nPressione ENTER para continuar...")
+        print("  O mercador deseja boa sorte e vai embora.")
+        input("\n  Pressione ENTER para continuar...")
 
 def evento_vila_inical(heroi): # Competição de Lenhadores Provavelmente 2* evento da vila / Se o ataque do jogador for maior que X ele ganha a disputa, ganhando ouro e XP 
     while progresso.flags_eventos["evento1_concluido"] == False:
-        print("[EVENTO] Você vê que a guilda de aventureiros está reunindo caçadores para participar de uma caça a monstros elites!")
-        escolha = input("Você pode: \n[1] - Participar\n[2] - Não Participar\n") 
+        print("  [EVENTO] Você vê que a guilda de aventureiros está reunindo caçadores para participar de uma caça a monstros elites!")
+        escolha = input("  Você pode: \n[1] - Participar\n[2] - Não Participar\n") 
 
         if escolha == "1":
             progresso.avancar_jogo = False
             set_acampamento(False) 
-            print("Você terá que lutar contra 3 inimigos seguidos")
+            print("  Você terá que lutar contra 3 inimigos seguidos")
             inimigo = copy.deepcopy(inimigos_floresta[1])
             inimigo.nome = f"{Cores.AMARELO}{"Slime Elite"}{Cores.RESET}"
             inimigo.ataque += 10
             inimigo.ouro = 20
             inimigo.xp = 15
             combatesys(heroi, inimigo)
-            print("Um dos aventureiros te entrega um item.")
-            input("\nPressione ENTER para continuar...")
+            print("  Um dos aventureiros te entrega um item.")
+            input("\n  Pressione ENTER para continuar...")
             heroi.adicionar_pocoes(poçoes[1])
-            input("\nPressione ENTER para continuar...")
+            input("\n  Pressione ENTER para continuar...")
 
             inimigo = copy.deepcopy(inimigos_floresta[0])
             inimigo.nome = f"{Cores.AMARELO}{"Goblin Elite"}{Cores.RESET}"
@@ -445,24 +455,25 @@ def evento_vila_inical(heroi): # Competição de Lenhadores Provavelmente 2* eve
             inimigo.ouro = 20
             inimigo.xp = 15
             combatesys(heroi, inimigo)
-            print("Outro aventureiro te entrega um item.")
-            input("Pressione ENTER para continuar...\n")
+            print("  Outro aventureiro te entrega um item.")
+            input("  Pressione ENTER para continuar...\n")
             heroi.adicionar_pocoes(poçoes[1])
-            input("\nPressione ENTER para continuar...")
+            input("\n  Pressione ENTER para continuar...")
 
 
-            inimigo = copy.deepcopy(inimigos_floresta[3])
+            inimigo = copy.deepcopy(inimigos_floresta[4])     # Era [3], que é o Lobo Selvagem. O Urso é o [4]
             inimigo.nome = f"{Cores.AMARELO}{"Urso Ancião de Elite"}{Cores.RESET}"
             inimigo.ataque += 10
             inimigo.ouro = 30
             inimigo.xp = 30
             combatesys(heroi, inimigo)
-            print("Parabéns você derrotou todos os inimigos, a guilda te recompensou com 60 de ouro")
-            print("Voc6e recebeu 60 de XP devido as lutas")
+            heroi.ouro += 60        # A mensagem falava dos 60 de ouro, mas eles nunca eram dados
+            print(f"  Parabéns você derrotou todos os inimigos, a guilda te recompensou com {Cores.AMARELO}60 de ouro{Cores.RESET}")
+            print("  Você recebeu 60 de XP devido as lutas")
             progresso.flags_eventos["evento1_concluido"] = True
             set_acampamento(True)
             progresso.avancar_jogo = True
-            input("\nPressione ENTER para continuar...")
+            input("\n  Pressione ENTER para continuar...")
             return
 
 
@@ -470,28 +481,28 @@ def evento_vila_inical(heroi): # Competição de Lenhadores Provavelmente 2* eve
             return
             
     else:
-        print("O evento já foi concluido")
-        input("Pressione ENTER para continuar...")
+        print("  O evento já foi concluido")
+        input("  Pressione ENTER para continuar...")
         return
     
 def evento_pesca_vila(heroi): 
     
     while progresso.flags_eventos["evento2_concluido"] == False:
-        print("[EVENTO] Você ficou sabendo que a vila tem um local famoso de pesca por perto...")
-        escolha = input("Você pode: \n[1] - Pescar\n[2] - Não Pescar\n") 
+        print("  [EVENTO] Você ficou sabendo que a vila tem um local famoso de pesca por perto...")
+        escolha = input("  Você pode: \n[1] - Pescar\n[2] - Não Pescar\n") 
         if escolha == "1":
-            print("\nVocê resolveu pescar.")
-            dialogo("...")
-            dialogo("...")
+            print("\n  Você resolveu pescar.")
+            dialogo("  ...")
+            dialogo("  ...")
             sorte = random.randint(0,10)
 
             if sorte == 10:
-                print(f"De 0 a 10, sua sorte foi {sorte}, parabéns!")
-                input("Pressione ENTER para continuar...")
-                print("Você encontrou uma poção GRANDE e mais 30 ouros!")
-                input("Pressione ENTER para continuar...")
-                print("Com isso se sentiu muito animado e devido a isso ganhou mais 10+ XP")
-                input("Pressione ENTER para continuar...")
+                print(f"  De 0 a 10, sua sorte foi {sorte}, parabéns!")
+                input("  Pressione ENTER para continuar...")
+                print(f"  Você encontrou uma poção GRANDE e mais {Cores.AMARELO}30 ouros{Cores.RESET}!")
+                input("  Pressione ENTER para continuar...")
+                print("  Com isso se sentiu muito animado e devido a isso ganhou mais 10+ XP")
+                input("  Pressione ENTER para continuar...")
                 heroi.xp += 10
                 heroi.ouro += 30
                 heroi.adicionar_pocoes(poçoes[2])
@@ -499,49 +510,49 @@ def evento_pesca_vila(heroi):
                 return
             
             elif sorte >= 7:
-                print(f"De 0 a 10, sua sorte foi {sorte}!")
-                input("Pressione ENTER para continuar...")
-                print("Você encontrou 15 ouros!")
-                input("Pressione ENTER para continuar...")
-                print("Com isso se sentiu muito animado e devido a isso ganhou +5 XP")
-                input("Pressione ENTER para continuar...")
+                print(f"  De 0 a 10, sua sorte foi {sorte}!")
+                input("  Pressione ENTER para continuar...")
+                print(f"  Você encontrou {Cores.AMARELO}15 ouros{Cores.RESET}!")
+                input("  Pressione ENTER para continuar...")
+                print("  Com isso se sentiu muito animado e devido a isso ganhou +5 XP")
+                input("  Pressione ENTER para continuar...")
                 heroi.xp += 5
                 heroi.ouro += 30
                 progresso.flags_eventos["evento2_concluido"] = True
                 return
 
             elif sorte >= 4:
-                print(f"De 0 a 10, sua sorte foi {sorte}!")
-                input("\nPressione ENTER para continuar...")
-                print("Você não conseguiu pescar nada.")
-                print("Você se motiva a pensar que a proxima vez será melhor, e recebe +5 de XP! ")
-                input("\nPressione ENTER para continuar...")
+                print(f"  De 0 a 10, sua sorte foi {sorte}!")
+                input("\n  Pressione ENTER para continuar...")
+                print("  Você não conseguiu pescar nada.")
+                print("  Você se motiva a pensar que a proxima vez será melhor, e recebe +5 de XP! ")
+                input("\n  Pressione ENTER para continuar...")
                 heroi.xp += 5
                 progresso.flags_eventos["evento2_concluido"] = True
                 return
 
 
             elif sorte >= 1:
-                print(f"De 0 a 10, sua sorte foi {sorte}!")
-                input("\nPressione ENTER para continuar...")
-                print("Durante a pesca, um inimigo tenta te atacar, você desvia e não tem escolha a não ser lutar!")
+                print(f"  De 0 a 10, sua sorte foi {sorte}!")
+                input("\n  Pressione ENTER para continuar...")
+                print("  Durante a pesca, um inimigo tenta te atacar, você desvia e não tem escolha a não ser lutar!")
                 inimigoaleatório = copy.deepcopy(random.choice(inimigos_caverna))
                 combatesys(heroi, inimigoaleatório)
                 progresso.flags_eventos["evento2_concluido"] = True
                 return
 
             elif sorte == 0:
-                print(f"De 0 a 10, sua sorte foi {sorte}, que azar!")
-                print("Enquanto pescava, você se distraiu e tentaram te roubar!")
+                print(f"  De 0 a 10, sua sorte foi {sorte}, que azar!")
+                print("  Enquanto pescava, você se distraiu e tentaram te roubar!")
                 if heroi.ouro > 10:
                     heroi.ouro -= 10
-                    print("Você perdeu 10 de ouro.")
-                    input("\nPressione ENTER para continuar...")
+                    print(f"  Você perdeu {Cores.AMARELO}10 de ouro{Cores.RESET}.")
+                    input("\n  Pressione ENTER para continuar...")
                     
 
                 else:
-                    print("Como você não tinha ouro, nada aconteceu.")
-                    input("\nPressione ENTER para continuar...")
+                    print("  Como você não tinha ouro, nada aconteceu.")
+                    input("\n  Pressione ENTER para continuar...")
 
                 progresso.flags_eventos["evento2_concluido"] = True
                 return
@@ -554,27 +565,26 @@ def evento_pesca_vila(heroi):
             return
             
     else:
-        print("O evento já foi concluido")
-        input("Pressione ENTER para continuar...")
+        print("  O evento já foi concluido")
+        input("  Pressione ENTER para continuar...")
         return
 
 def evento_festival_da_neve(heroi):
 
-    from mundo import zona_atual
-
-    while progresso.flags_eventos["evento3_concluido"] == False and zona_atual.bossderrotado == False:
+    # heroi.zona_atual e não o zona_atual do mundo: aquele é sempre a Floresta, e num jogo novo o chefe dela já morreu aqui, então o festival nunca abria
+    while progresso.flags_eventos["evento3_concluido"] == False and heroi.zona_atual.bossderrotado == False:
         limpar_tela()
 
-        print("[EVENTO ]FESTIVAL DA NEVE")
-        print("As Montanhas Geladas estão em festa!\nE você pode participar dos 3 eventos!")
-        print("[1] - Guerra de Bola de Neve")
-        print("[2] - Competição de Patinação")
-        print("[3] - Explorar a Floresta Congelada")
-        print("[0] - Sair")
+        print("  [EVENTO ]FESTIVAL DA NEVE")
+        print("  As Montanhas Geladas estão em festa!\nE você pode participar dos 3 eventos!")
+        print("  [1] - Guerra de Bola de Neve")
+        print("  [2] - Competição de Patinação")
+        print("  [3] - Explorar a Floresta Congelada")
+        print("  [0] - Sair")
         escolha = input("\nEscolha: ")
         # Guerra de Bola de Neve
         if escolha == "1" and progresso.flags_eventos["participou"] == False:
-            print("\nVocê participa da Guerra de Bola de Neve!")
+            print("\n  Você participa da Guerra de Bola de Neve!")
 
             teste = random.randint(1, heroi.defesa)
 
@@ -582,63 +592,63 @@ def evento_festival_da_neve(heroi):
                 ouro = random.randint(40, 80)
                 heroi.ouro += ouro
 
-                print(f"Vitória! Você ganhou {ouro} de ouro.")
-                input("Pressione ENTER para continuar...")
+                print(f"  Vitória! Você ganhou {Cores.AMARELO}{ouro} de ouro{Cores.RESET}.")
+                input("  Pressione ENTER para continuar...")
                 progresso.flags_eventos["participou"] = True
             else:
-                print("Você foi atingido por várias bolas de neve e perdeu a competição!")
-                input("Pressione ENTER para continuar...")
+                print("  Você foi atingido por várias bolas de neve e perdeu a competição!")
+                input("  Pressione ENTER para continuar...")
                 progresso.flags_eventos["participou"] = True
         
 
         # Patinação
         elif escolha == "2" and progresso.flags_eventos["participou1"] == False:
 
-            print("\nVocê entra na competição de patinação!")
+            print("\n  Você entra na competição de patinação!")
             teste = random.randint(1, 10)
 
             if teste >= 5:
                 xp = random.randint(30, 60)
                 heroi.xp += xp
 
-                print(f"Excelente apresentação! Você ganhou {xp} XP.")
-                input("Pressione ENTER para continuar...")
+                print(f"  Excelente apresentação! Você ganhou {xp} XP.")
+                input("  Pressione ENTER para continuar...")
                 progresso.flags_eventos["participou1"] = True
             else:
-                print("Você escorregou e caiu na neve.")
-                input("Pressione ENTER para continuar...")
+                print("  Você escorregou e caiu na neve.")
+                input("  Pressione ENTER para continuar...")
                 progresso.flags_eventos["participou1"] = True
 
         # Área secreta com chance de boss
         elif escolha == "3" and progresso.flags_eventos["participou2"] == False:
 
-            print("\nVocê segue uma trilha estranha na floresta congelada...")
-            input("Pressione ENTER para continuar...")
+            print("\n  Você segue uma trilha estranha na floresta congelada...")
+            input("  Pressione ENTER para continuar...")
 
             if random.randint(1, 100) <= 25:  # 25% de chance
-                print("\nUm rugido ecoa pela montanha!")
-                input("Pressione ENTER para continuar...")
-                print("Um Yeti Lendário apareceu e vai lutar contra você!")
-                input("Pressione ENTER para continuar...")
+                print("\n  Um rugido ecoa pela montanha!")
+                input("  Pressione ENTER para continuar...")
+                print("  Um Yeti Lendário apareceu e vai lutar contra você!")
+                input("  Pressione ENTER para continuar...")
 
                 boss = boss_yeti
 
                 combatesys(heroi, boss)
-                print("\nVocê derrotou o Yeti Lendário!")
-                print("Você recebeu o artefato:")
-                print("Coração de Gelo Ancestral")
-                print("+15 Defesa")
+                print("\n  Você derrotou o Yeti Lendário!")
+                print("  Você recebeu o artefato:")
+                print("  Coração de Gelo Ancestral")
+                print("  +15 Defesa")
                 heroi.defesa += 15
                 progresso.flags_eventos["participou2"] = True
-                dialogo("Moradores : Incrível!\nMoradores : O monstro das lendas foi derrotado!\nO Festival da Neve nunca mais será o mesmo...")
-                input("Pressione ENTER para continuar...")
+                dialogo("  Moradores : Incrível!\nMoradores : O monstro das lendas foi derrotado!\nO Festival da Neve nunca mais será o mesmo...")
+                input("  Pressione ENTER para continuar...")
 
             else:
-                print("Você encontra apenas uma bela paisagem congelada.")
+                print("  Você encontra apenas uma bela paisagem congelada.")
                 ouro = random.randint(20, 50)
                 heroi.ouro += ouro
-                print(f"Você encontrou {ouro} de ouro abandonado.")
-                input("Pressione ENTER para continuar...")
+                print(f"  Você encontrou {Cores.AMARELO}{ouro} de ouro{Cores.RESET} abandonado.")
+                input("  Pressione ENTER para continuar...")
                 progresso.flags_eventos["participou2"] = True
                 
 
@@ -647,59 +657,76 @@ def evento_festival_da_neve(heroi):
 
         elif progresso.flags_eventos["participou"] and progresso.flags_eventos["participou1"] and progresso.flags_eventos["participou2"]:
             progresso.flags_eventos["evento3_concluido"] = True
-            print("Você já participou de todos os eventos")
-            input("Pressione ENTER para continuar...")
+            print("  Você já participou de todos os eventos")
+            input("  Pressione ENTER para continuar...")
 
         elif progresso.flags_eventos["participou"] or progresso.flags_eventos["participou1"] or progresso.flags_eventos["participou2"]:
-            print("Você já participou dessa escolha do evento")
-            input("Pressione ENTER para continuar...")
+            print("  Você já participou dessa escolha do evento")
+            input("  Pressione ENTER para continuar...")
 
         else:
-            print("Escolha inválida.")
-            input("Pressione ENTER para continuar...")
+            print("  Escolha inválida.")
+            input("  Pressione ENTER para continuar...")
 
     else:       
-        print("O evento já foi concluido")
-        input("Pressione ENTER para continuar...")
+        print("  O evento já foi concluido")
+        input("  Pressione ENTER para continuar...")
         return
 
 def evento_sombra(heroi):
 
-    from mundo import zona_atual
-    print("[PERIGO] Um espelho quebrado chama sua atenção...")
-
-    escolha = input("\n[1] - Aproximar-se\n[2] - Sair\n")
-
-    if escolha == "1" and progresso.flags_eventos["evento4_concluido"] == False and zona_atual.bossderrotado == False:
-        from inimigos import boss_castelo_do_caos
-        sombra = copy.deepcopy(boss_castelo_do_caos[1])
-        sombra.nome = f"Sombra de {heroi.nome}"
-        sombra.vida += 150
-        sombra.vidamax += 150
-        sombra.ataque = int(heroi.ataque * 1.10)
-
-        copia_heroi_dialogo(heroi, sombra)
-
-        combatesys(heroi, sombra)
-
-        copia_heroi_dialogo2(heroi, sombra)
-        progresso.final_verdadeiro = True
-        progresso.flags_eventos["evento4_concluido"] = True
-        progresso.final_verdadeiro = True
-
-    else:
+    # Primeiro vê se o evento ainda pode acontecer, assim nem aparece a opção de começar um evento que já acabou
+    # heroi.zona_atual e não o zona_atual do mundo: aquele é sempre a Floresta, e o chefe dela já está derrotado aqui
+    if progresso.flags_eventos["evento4_concluido"] or heroi.zona_atual.bossderrotado:
+        print("  O espelho quebrado está em silêncio... O evento já foi concluido.")
+        input("  Pressione ENTER para continuar...")
         return
+
+    print("  [PERIGO] Um espelho quebrado chama sua atenção...")
+    escolha = input("\n  [1] - Aproximar-se\n  [2] - Sair\n")     # O input tem que vir antes do if que usa o escolha
+
+    if escolha != "1":
+        return
+
+    from inimigos import boss_castelo_do_caos
+    sombra = copy.deepcopy(boss_castelo_do_caos[1])
+    sombra.nome = f"Sombra de {heroi.nome}"
+    sombra.vida += 250                                                  # Inimigo mais forte
+    sombra.vidamax += 250
+    sombra.defesa = min(0.6, heroi.nivel * 0.03)            # Escala com o nível do herói: nível 14 = 42%, nível 20 = 60% (máximo)
+    sombra.defesa_magica = min(0.6, heroi.nivel * 0.03)
+    sombra.ataque = int(heroi.ataque * 1.20)
+
+    while True:     # Adicionado pular história
+        print("\n  Pular a história?")
+        pergunta = input("  [1] - Sim  [2] - Não\n")        # As opções aparecem antes de digitar
+
+        if pergunta == "1":         # O input devolve texto, então compara com "1" e não com 1
+            print("  Você pulou a história")
+            input("  Pressione ENTER para continuar...")
+            break
+        elif pergunta == "2":
+            copia_heroi_dialogo(heroi, sombra)
+            break
+        else:
+            print("  Opção inválida!")
+
+    combatesys(heroi, sombra)
+
+    copia_heroi_dialogo2(heroi, sombra)
+    progresso.flags_eventos["evento4_concluido"] = True
+    progresso.final_verdadeiro = True
 
 def evento_raid_vila_destruida(heroi):
 
     while progresso.flags_eventos["evento5_concluido"] == False:
         from progresso import item_raid_vila
-        print("[EVENTO][PERIGO!] Você escuta alguns aldeões aflitos, parece que alguns monstros MUITO fortes estão prestes a tentar invadir a vila...")
-        input("Pressione ENTER para continuar...")
+        print("  [EVENTO][PERIGO!] Você escuta alguns aldeões aflitos, parece que alguns monstros MUITO fortes estão prestes a tentar invadir a vila...")
+        input("  Pressione ENTER para continuar...")
         item_raid_vila
         set_acampamento(False)
-        print("Você fica para lutar...")
-        input("Pressione ENTER para continuar...")
+        print("  Você fica para lutar...")
+        input("  Pressione ENTER para continuar...")
         chefe = boss_floresta[0]
         chefe.vida += 500
         chefe.ataque += 30 
@@ -721,6 +748,6 @@ def evento_raid_vila_destruida(heroi):
         progresso.flags_eventos["evento5_concluido"] = True
 
     else:
-        print("O evento já foi concluido")
-        input("Pressione ENTER para continuar...")
+        print("  O evento já foi concluido")
+        input("  Pressione ENTER para continuar...")
         return

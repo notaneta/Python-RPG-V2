@@ -1,7 +1,7 @@
 from telas import menujogo
 from heroi import Heroi
 from database import menu_principal, criar_banco
-from util import limpar_tela, Cores
+from util import limpar_tela, Cores, LARGURA
 
 criar_banco() 
 limpar_tela()
@@ -9,21 +9,24 @@ heroi = menu_principal()
 if heroi is None:
     limpar_tela()
 
-LARGURA = 54
 
 def _cabecalho(titulo):
     print(f"{Cores.CIANO}╔" + "═" * LARGURA + f"╗{Cores.RESET}")
     print(f"{Cores.CIANO}║{Cores.RESET}" + f"{titulo.center(LARGURA)}" + f"{Cores.CIANO}║{Cores.RESET}")
     print(f"{Cores.CIANO}╚" + "═" * LARGURA + f"╝{Cores.RESET}")
 
-def intro(heroi):
+def intro():
     limpar_tela()
     _cabecalho("RPG OVERWORLD 2")
     print()
-    print(f"  Bem-vindo, {Cores.VERDE}{heroi.nome}{Cores.RESET}.")
     print()
-    print(f"  Você foi {Cores.AMARELO}invocado{Cores.RESET} para outro mundo com uma missão:")
-    print(f"  {Cores.VERMELHO}salvar este mundo das forças do Rei do Caos.{Cores.RESET}")
+    print(f"  Há muitos anos, uma estranha energia começou a consumir o reino.")
+    print(f"  Criaturas antes pacíficas se tornaram violentas, antigos guardiões despertaram e as montanhas foram tomadas por um inverno eterno.")
+    print(f"  No centro de tudo, encontra-se um antigo castelo, governado por uma figura conhecida como Rei do Caos.")
+    print(f"  Muitos aventureiros tentaram derrotá-lo.")
+    print(f"  Nenhum retornou.")
+    print(f"  Agora, uma nova jornada começa.")
+    print( )
     print()
     print("  Antes de começar sua jornada, leia atentamente")
     print("  as regras e informações abaixo.")
@@ -84,21 +87,24 @@ def mostrar_tutorial(heroi):
 def main():
     limpar_tela()
 
-    # Cabeçalho inicial
-    _cabecalho("RPG OVERWORLD 2")
-    print()
-    nome = input("  Digite seu nome: ").strip()
-    if not nome:
-        nome = "Herói"
+    # Introdução
+    intro()
+
+    while True:     # Só sai quando tiver um nome de verdade, sem aceitar em branco
+        nome = input("  Qual é o seu nome, aventureiro?: ").strip()
+        if not nome:
+            print(f"  {Cores.VERMELHO}O nome não pode ficar em branco!{Cores.RESET}")
+        elif len(nome) > 15:
+            print(f"  {Cores.VERMELHO}Nome muito grande, use até 15 letras.{Cores.RESET}")      # Nome gigante quebrava o alinhamento da HUD
+        else:
+            break
 
     jogador = Heroi(nome)
 
-    # Introdução
-    intro(jogador)
 
     # Pergunta do tutorial
     while True:
-        resposta = input("  Deseja ler o rápido tutorial? (s/n): ").strip().lower()
+        resposta = input("\n  Deseja ler o rápido tutorial? (s/n): ").strip().lower()
         if resposta == "s":
             mostrar_tutorial(jogador)
             break
@@ -123,14 +129,14 @@ if __name__ == "__main__":
         input("\nPressione Enter para sair...")
 
 
-# Adicionado opção DEFENDER
-# Adicionado nova Mecânica HABILIDADE usa ATAQUE BASE como dano proporcional!
-# Adicionado nova Mecânica DANO mágia escala com TOTAL DE MP máximo
-# Adicionado HUD mostra dano dano real da skill e magia
-# Atualizado regras, novas mecânicas informadas no tutorial
-# Depois de usar uma Habilidade o heroi não gera mais fúria no turno
-# Adicionado Balanceamento de inimigos, funciona como % de defesa e defesa de magia
-# Adicionado Balanceamento de Defesa e defesa mágica para Héroi
-# Adicionado HUD do heroi com % de defesa
-# Adicionado HUD com inimigo de % defesa e defesa mágica 
-# Corrigido diversos bugs encontrados
+# Melhorado HUD e Interface do jogo em todo
+# Adicionado e melhorado nova História e lore
+# Função Dialogo bosses
+# magias_do_boss = ??? Dano da magia do boss aumentado
+# HUD do jogo melhorada
+
+# corrigir nome do jogador pode ser em branco
+# Limpar acampamento
+# Arrumar bandido
+# Flag da fúria fica ativa mesmo se eu não usar uma habilidade, 
+#  Parabéns! Você venceu a luta e sua geração de Fúria aumentou em +0.5 ( Melhorar tela )

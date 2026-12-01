@@ -373,6 +373,16 @@ def buscar_slot(slot):      # Devolve (nome, nivel, zona) do save que está no s
     conexao.close()
     return save
 
+def marcar_zerado(verdadeiro):     # Troca a zona do save pelo final que o jogador fez, assim a tela de saves mostra que ele zerou
+    final = "Zerado - Final Verdadeiro" if verdadeiro else "Zerado - Final Normal"
+    with sqlite3.connect(CAMINHO_BANCO) as conexao:
+        cursor = conexao.cursor()
+        cursor.execute("UPDATE heroi SET zona_atual = ? WHERE id = ?", (final, slot_atual))
+
+def slot_zerado(slot):
+    save = buscar_slot(slot)
+    return save is not None and str(save[2]).startswith("Zerado")
+
 def mostrar_slots():
     print("=" * 54)
     print("SAVES".center(54))
@@ -450,6 +460,11 @@ def menu_principal():
 
             if buscar_slot(slot) is None:
                 print("Esse slot está vazio.")
+                input("Pressione ENTER para continuar...")
+                continue
+
+            if slot_zerado(slot):       # Herói que já zerou não volta pro mapa, senão cairia numa zona que já acabou
+                print("Esse herói já terminou a jornada! Comece um Novo Jogo ou apague o slot.")
                 input("Pressione ENTER para continuar...")
                 continue
 

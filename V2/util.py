@@ -1,5 +1,8 @@
 import os
 import shutil
+import colorama
+
+LARGURA = 54
 
 def calcular_dano(dano_bruto, resistencia=0):
     resistencia = max(0, min(1, resistencia))               # Resistência fica sempre entre 0% e 100%
@@ -12,7 +15,13 @@ class Cores:
     VERMELHO = "\033[91m"
     AZUL     = "\033[94m"
     CINZA    = "\033[90m"
+    ROXO     = "\033[95m"
+    LARANJA = '\033[38;5;208m'
     RESET    = "\033[0m"
+    
+
+def pintar(texto, cor):    # Pinta a frase inteira. O nome do boss já vem vermelho com RESET no final, e esse RESET apagava a cor do resto da frase
+    return cor + str(texto).replace(Cores.RESET, Cores.RESET + cor) + Cores.RESET
 
 def limpar_tela():
     os.system("cls" if os.name == "nt" else "clear")

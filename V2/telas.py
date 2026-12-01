@@ -16,7 +16,7 @@ def menujogo(heroi):
         print("╚" + "═" * 46 + "╝")
         print()
         print(f"  Herói:  {heroi.nome}")
-        print(f"  Ouro:   {heroi.ouro}")
+        print(f"  {Cores.AMARELO}Ouro:   {heroi.ouro}{Cores.RESET}")
         print()
         print("  " + "─" * 44)
         print(f"  [1]  {heroi.vila_atual.nome}")
@@ -34,8 +34,8 @@ def menujogo(heroi):
         if escolha == "1":
             from mundo import zona5_abismo
             if heroi.zona_atual == zona5_abismo:
-                print("Você só tem a escolha de avançar...")
-                input("Pressione ENTER para continuar...")
+                print("  Você só tem a escolha de avançar...")
+                input("  Pressione ENTER para continuar...")
 
             else:
                  heroi.vila_atual.vilamenu(heroi)
@@ -45,51 +45,51 @@ def menujogo(heroi):
 
         elif escolha == "3":
                 while True:
-                    escolha2 = input("\n1 - Status Heroi\n2 - Inventário poções\n3 - Magias Aprendidas\n4 - Habilidades Aprendidas\n0 - Voltar\n")
+                    escolha2 = input("\n  1 - Status Heroi\n  2 - Inventário poções\n  3 - Magias Aprendidas\n  4 - Habilidades Aprendidas\n  0 - Voltar\n")
                     if escolha2 == "1":
                         heroi.mostrar_status()
-                        input("\nPressione ENTER para continuar...")
+                        input("\n  Pressione ENTER para continuar...")
                         break
 
                     elif escolha2 == "2":
                         heroi.mostrar_inventario_pocoes()
-                        input("\nPressione ENTER para continuar...")
+                        input("\n  Pressione ENTER para continuar...")
                         break
 
                     elif escolha2 == "3":
                         heroi.mostrarmagias()
-                        input("\nPressione ENTER para continuar...")
+                        input("\n  Pressione ENTER para continuar...")
                         break
 
                     elif escolha2 == "4":
                         heroi.mostrarSkill()
-                        input("\nPressione ENTER para continuar...")
+                        input("\n  Pressione ENTER para continuar...")
                         break
 
                     elif escolha2 == "0":
                         break
 
         elif escolha == "4":
-            print("Jogo salvo!")
+            print("  Jogo salvo!")
             salvar_heroi(heroi)
-            input("Pressione ENTER para continuar...")
+            input("  Pressione ENTER para continuar...")
 
         elif escolha == "5":        
             salvo = carregar_heroi()
             if salvo is None:       # Jogo novo que ainda não foi salvo nenhuma vez
-                print("Esse slot ainda não tem nenhum save.")
+                print("  Esse slot ainda não tem nenhum save.")
             else:
                 heroi = salvo
                 heroi.mostrar_status()
-                print("Jogo carregado!")
-            input("Pressione ENTER para continuar...")
+                print("  Jogo carregado!")
+            input("  Pressione ENTER para continuar...")
 
         elif escolha == "9":
-            print("Você saiu do jogo, até logo!")
+            print("  Você saiu do jogo, até logo!")
             atexit.register(lambda: salvar_heroi(heroi))
             sys.exit()
 
         else:
-            print("Comando não existe")
+            print("  Comando não existe")
 
 

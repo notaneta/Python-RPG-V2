@@ -1,4 +1,4 @@
-from util import calcular_dano
+from util import calcular_dano, Cores
 
 class magias:
     def __init__(self,id, nome, dano, custo, requisito):
@@ -9,49 +9,49 @@ class magias:
         self.requisito = requisito
 
     def mostrarmagias(self, heroi):
-        print(f"Dano: {int(self.dano + heroi.manamax * 0.3)}")
-        print(f"Custo MP: {self.custo}")
+        print(f"{Cores.AZUL}Dano: {int(self.dano + heroi.manamax * 0.3)}{Cores.RESET}")
+        print(f"{Cores.AZUL}Custo MP: {self.custo}{Cores.RESET}")
 
 def usarmagia(heroi, inimigo):
     if not heroi.magiasaprendidas:
-        print("Você ainda não aprendeu nenhuma magia.")
-        input("Pressione ENTER para continuar...")
+        print("  Você ainda não aprendeu nenhuma magia.")
+        input("  Pressione ENTER para continuar...")
         return False
 
     heroi.mostrarmagias()
 
-    escolha = input("Digite o N* da magia que deseja usar, ou 0 para não fazer nada\n").strip()
+    escolha = input("  Digite o N* da magia que deseja usar, ou 0 para não fazer nada\n").strip()
 
     if escolha == "0":
-        print("Você não faz nada...")
-        input("Pressione ENTER para continuar...")
+        print("  Você não faz nada...")
+        input("  Pressione ENTER para continuar...")
         return False
 
     if not escolha.isdigit():
-        print("Digite um número válido.")
-        input("Pressione ENTER para continuar...")
+        print("  Digite um número válido.")
+        input("  Pressione ENTER para continuar...")
         return False
 
     indice = int(escolha) - 1
 
     if not (0 <= indice < len(heroi.magiasaprendidas)):
-        print("ID da Magia inválida")
-        input("Pressione ENTER para continuar...")
+        print("  ID da Magia inválida")
+        input("  Pressione ENTER para continuar...")
         return False
 
     magia = heroi.magiasaprendidas[indice]
 
     if heroi.mana < magia.custo:
-        print("Você não tem MP suficiente.")
-        input("Pressione ENTER para continuar...")
+        print("  Você não tem MP suficiente.")
+        input("  Pressione ENTER para continuar...")
         return False
 
     heroi.mana -= magia.custo
     danobruto = magia.dano + heroi.manamax * 0.3
     ataquefinal = calcular_dano(danobruto, inimigo.defesa_magica)      #magia é reduzida pela resistência mágica
     inimigo.vida -= ataquefinal
-    print(f"Você causou {ataquefinal} de dano em {inimigo.nome}")
-    input("Pressione ENTER para continuar...")
+    print(f"{Cores.AZUL}  Você lançou {magia.nome} e causou {ataquefinal} de dano em{Cores.RESET} {inimigo.nome}")
+    input("  Pressione ENTER para continuar...")
     return True
 
 listamagias = [

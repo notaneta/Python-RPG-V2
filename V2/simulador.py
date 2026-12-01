@@ -10,8 +10,8 @@
 import inimigos as I
 
 # ---- Crescimento do herói (copie do heroi.py se mudar lá) ----
-VIDA, ATAQUE, DEFESA, MANA = 170, 13, 7, 30
-CRESCE_VIDA, CRESCE_MANA, CRESCE_ATAQUE, DEFESA_POR_NIVEL = 1.06, 1.10, 1.07, 1
+VIDA, ATAQUE, DEFESA, MANA = 200, 18, 14, 40
+GANHO_VIDA, GANHO_MANA, GANHO_ATAQUE, DEFESA_POR_NIVEL = 18, 5, 3, 1      # Ganho fixo por nível (antes multiplicava e virava bola de neve)
 
 # ---- Em que nível o jogador costuma comprar cada amuleto (nível: bônus) ----
 # É um chute. Jogue, anote o que você realmente tinha em cada zona e ajuste aqui
@@ -24,9 +24,9 @@ PROPORCAO_MP = 0.3
 
 ZONAS = [   # nome, nível esperado do herói, inimigos
     ("Floresta", 3,  I.inimigos_floresta + I.boss_floresta),
-    ("Caverna",  7,  I.inimigos_caverna + I.boss_caverna),
-    ("Montanha", 12, I.inimigos_montanhasgeladas + I.boss_montanhasgeladas),
-    ("Castelo",  17, I.inimigos_castelo + I.boss_castelo_do_caos),
+    ("Caverna",  6,  I.inimigos_caverna + I.boss_caverna),
+    ("Montanha", 10, I.inimigos_montanhasgeladas + I.boss_montanhasgeladas),
+    ("Castelo",  14, I.inimigos_castelo + I.boss_castelo_do_caos),
     ("Abismo",   20, I.boss_abismo),
 ]
 
@@ -35,9 +35,9 @@ class HeroiSimulado:
         self.vida, self.ataque, self.defesa, self.mana = VIDA, ATAQUE, DEFESA, MANA
         for n in range(1, nivel + 1):
             if n > 1:
-                self.vida = int(self.vida * CRESCE_VIDA)
-                self.mana = int(self.mana * CRESCE_MANA)
-                self.ataque = int(self.ataque * CRESCE_ATAQUE)
+                self.vida += GANHO_VIDA
+                self.mana += GANHO_MANA
+                self.ataque += GANHO_ATAQUE
                 self.defesa += DEFESA_POR_NIVEL
             self.ataque += AMULETOS_ATAQUE.get(n, 0)
             self.defesa += AMULETOS_DEFESA.get(n, 0)

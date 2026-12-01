@@ -1,4 +1,4 @@
-from util import limpar_tela
+from util import limpar_tela, Cores
 from itens import poçoes, ferreiro_Amuletos_Ataque, ferreiro_Amuletos_Defesa, amuletos_ataque_exclusivos, amuletos_defesa_exclusivos, amuletos_mana_exclusivos, mago_amuletos_mana
 from magias import listamagias
 from magias import magias
@@ -22,7 +22,7 @@ class Vilas:
             print("╚" + "═" * 46 + "╝")
             print()
             print(f"  Herói:  {heroi.nome}")
-            print(f"  Ouro:   {heroi.ouro}")
+            print(f"  {Cores.AMARELO}Ouro:   {heroi.ouro}{Cores.RESET}")
             print()
             print("  " + "─" * 44)
             print("  [1]  Loja de Itens")
@@ -94,13 +94,13 @@ def menuloja(heroi):
     while True:
         limpar_tela()
 
-        print(f"Heroi: {heroi.nome}  |  Ouro: {heroi.ouro}")
+        print(f"Heroi: {heroi.nome}  |  {Cores.AMARELO}Ouro:   {heroi.ouro}{Cores.RESET}")
         print("=" * 54)
         print("LOJA DO MAGO".center(54))
         print("=" * 54)
-        print("1 - Comprar Poções")
-        print("2 - Comprar amuletos")
-        print("0 - Sair da loja")
+        print("  [1] - Comprar Poções")
+        print("  [2] - Comprar amuletos")
+        print("  [0] - Sair da loja")
 
         escolha = input("\nQual sua decisão? ")
 
@@ -119,7 +119,7 @@ def menuloja(heroi):
                 mana      = [p for p in poçoes if p.tipo == "mana"]
                 especiais = [p for p in poçoes if p.tipo == "revive"]
 
-                print(f"Heroi: {heroi.nome}  |  Ouro: {heroi.ouro}")
+                print(f"Heroi: {heroi.nome}  |  {Cores.AMARELO}Ouro:   {heroi.ouro}{Cores.RESET}")
                 print("=" * 54)
                 print("LISTA DE POÇÕES".center(54))
                 print("=" * 54)
@@ -170,19 +170,20 @@ def menuloja(heroi):
                 item = todos[indice]
 
                 if heroi.ouro < item.custo:
-                    print(f"\nVocê não tem ouro suficiente. Precisa de {item.custo} e tem {heroi.ouro}.")
+                    print(f"\nVocê não tem ouro suficiente. Precisa de {item.custo} e tem {Cores.AMARELO}{heroi.ouro}{Cores.RESET}.")
                     input("Pressione ENTER para continuar...")
                     continue
 
                 heroi.ouro -= item.custo
                 heroi.adicionar_pocoes(item)   # adicionar_pocoes já faz deepcopy
 
-                print(f"\nVocê comprou {item.nome} por {item.custo} de ouro.")
-                print(f"Seu novo ouro é {heroi.ouro}.")
+                print(f"\nVocê comprou {item.nome} por {Cores.AMARELO}{item.custo} de ouro{Cores.RESET}.")
+                print(f"Seu novo ouro é {Cores.AMARELO}{heroi.ouro}{Cores.RESET}.")
                 input("Pressione ENTER para continuar...")
 
         if escolha == "2":
             while True:
+                limpar_tela()       # Resolvido não limpar tela
                 
                 lista_global = mago_amuletos_mana
                 lista_exclusiva = exclusivos_mana
@@ -190,7 +191,7 @@ def menuloja(heroi):
 
                 lista = lista_global + lista_exclusiva   # só para exibição
 
-                print(f"Heroi: {heroi.nome}  |  Ouro: {heroi.ouro}")
+                print(f"Heroi: {heroi.nome}  |  {Cores.AMARELO}Ouro:   {heroi.ouro}{Cores.RESET}")
                 print("=" * 54)
                 print(categoria.center(54))
                 print("=" * 54)
@@ -225,7 +226,7 @@ def menuloja(heroi):
                 amuleto = lista[indice]
 
                 if amuleto.custo > heroi.ouro:
-                    print(f"\nVocê não tem ouro suficiente. Precisa de {amuleto.custo} e tem {heroi.ouro}.")
+                    print(f"\nVocê não tem ouro suficiente. Precisa de {amuleto.custo} e tem {Cores.AMARELO}{heroi.ouro}{Cores.RESET}.")
                     input("Pressione ENTER para continuar...")
                     continue
 
@@ -246,9 +247,9 @@ def menuloja(heroi):
             
 def estalagem(heroi):
     while True:
-        custo = int(12 + heroi.nivel * 1.05)
+        custo = int(10 + heroi.nivel * 4)      # Era 12 + nível, no castelo a cura total saía mais barata que uma poção pequena
         while True:
-            escolha = input(f"Ao chegar na estalagem, você tem a opção de:\n1 - Pagar {custo} para descansar(Cura total)\n0 - Sair\n")
+            escolha = input(f"  Ao chegar na estalagem, você tem a opção de:\n  [1] - Pagar {custo} para descansar(Cura total)\n  [0] - Sair\n")
             if escolha == "1":
                 if heroi.ouro >= custo:
                     heroi.ouro -= custo
@@ -264,13 +265,14 @@ def estalagem(heroi):
 
             elif escolha == "0":
                 return
-            
 
+            
 def mostrar_lista_amuletos(lista, heroi, offset=0):
     """Mostra uma lista de amuletos formatada, com numeração contínua a partir de offset."""
     for i, amuleto in enumerate(lista, start=offset + 1):
         amuleto.mostrar_item(i, heroi.ouro)
     print()
+
 
 def ferreiro(heroi):
     while True:
@@ -280,13 +282,13 @@ def ferreiro(heroi):
         exclusivos_ataque = amuletos_ataque_exclusivos.setdefault(nome_vila, [])
         exclusivos_defesa = amuletos_defesa_exclusivos.setdefault(nome_vila, [])
 
-        print(f"Heroi: {heroi.nome}  |  Ouro: {heroi.ouro}")
+        print(f"Heroi: {heroi.nome}  |  {Cores.AMARELO}Ouro:   {heroi.ouro}{Cores.RESET}")
         print("=" * 54)
         print(f"FERREIRO — {nome_vila}".center(54))
         print("=" * 54)
-        print("1 - Melhorar Ataque")
-        print("2 - Melhorar Defesa")
-        print("0 - Sair do Ferreiro")
+        print("  [1] - Melhorar Ataque")
+        print("  [2] - Melhorar Defesa")
+        print("  [0] - Sair do Ferreiro")
 
         escolha = input("\nQual sua decisão? ")
 
@@ -312,7 +314,7 @@ def ferreiro(heroi):
 
             lista = lista_global + lista_exclusiva   # só para exibição
 
-            print(f"Heroi: {heroi.nome}  |  Ouro: {heroi.ouro}")
+            print(f"Heroi: {heroi.nome}  |  {Cores.AMARELO}Ouro:   {heroi.ouro}{Cores.RESET}")
             print("=" * 54)
             print(categoria.center(54))
             print("=" * 54)
@@ -347,7 +349,7 @@ def ferreiro(heroi):
             amuleto = lista[indice]
 
             if amuleto.custo > heroi.ouro:
-                print(f"\nVocê não tem ouro suficiente. Precisa de {amuleto.custo} e tem {heroi.ouro}.")
+                print(f"\nVocê não tem ouro suficiente. Precisa de {amuleto.custo} e tem {Cores.AMARELO}{heroi.ouro}{Cores.RESET}.")
                 input("Pressione ENTER para continuar...")
                 continue
 
