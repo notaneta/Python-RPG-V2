@@ -135,8 +135,8 @@ if __name__ == "__main__":
 # magias_do_boss = ??? Dano da magia do boss aumentado
 # HUD do jogo melhorada
 
-# corrigir nome do jogador pode ser em branco
-# Limpar acampamento
+# corrigir nome do jogador pode ser em branco / Corrigido
+# Limpar acampamento    / Corrigido
 # Arrumar bandido
-# Flag da fúria fica ativa mesmo se eu não usar uma habilidade, 
-#  Parabéns! Você venceu a luta e sua geração de Fúria aumentou em +0.5 ( Melhorar tela )
+# Flag da fúria fica ativa mesmo se eu não usar uma habilidade / Corrigido
+#  Parabéns! Você venceu a luta e sua geração de Fúria aumentou em +0.5 ( Melhorar tela ) / Feito
