@@ -1,0 +1,19 @@
+# Arquivos que o Git deve ignorar (não vão pro GitHub)
+
+# Cache do Python: é gerado sozinho toda vez que o jogo roda
+__pycache__/
+*.pyc
+
+# Configurações das IDEs (PyCharm e afins), cada PC tem a sua
+.idea/
+
+# Ambiente virtual do Python: cada um cria o seu com pip install
+.venv/
+venv/
+
+# Arquivos gerados pelo PyInstaller ao criar o .exe
+build/
+dist/
+
+# Saves do jogo (cada jogador tem o seu)
+*.db
