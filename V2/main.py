@@ -51,7 +51,7 @@ def mostrar_tutorial(heroi):
     limpar_tela()
     _cabecalho("SISTEMA DE COMBATE")
     print()
-    print(f"  {Cores.VERDE}•{Cores.RESET} NOVA Mecânica, DEFENDER, o ataque do inimigo é diminuido pela metade.")
+    print(f"  {Cores.VERDE}•{Cores.RESET} NOVA Mecânica, DEFENDER, o ataque do inimigo é diminuido pela metade e você recupera Fúria e MP.")
     print(f"  {Cores.VERDE}•{Cores.RESET} NOVA Mecânica, DANO da Habilidade é proporcional ao ataque base do Heroí.")
     print(f"  {Cores.VERDE}•{Cores.RESET} NOVA Mecânica, DANO da Mágia é escalado conforme sua mana MAX total.")
     print(f"  {Cores.VERDE}•{Cores.RESET} NOVA Mecânica, Fúria não é gerada no turno que usou uma Habilidade.")

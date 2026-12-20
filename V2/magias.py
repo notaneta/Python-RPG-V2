@@ -1,5 +1,7 @@
 from util import calcular_dano, Cores
 
+PROPORCAO_MP = 0.4      # Quanto do MP máximo vira dano na magia. Era 0.3, quem investia em mana ficava mais fraco que todo mundo
+
 class magias:
     def __init__(self,id, nome, dano, custo, requisito):
         self.id = id
@@ -9,7 +11,7 @@ class magias:
         self.requisito = requisito
 
     def mostrarmagias(self, heroi):
-        print(f"{Cores.AZUL}Dano: {int(self.dano + heroi.manamax * 0.3)}{Cores.RESET}")
+        print(f"{Cores.AZUL}Dano: {int(self.dano + heroi.manamax * PROPORCAO_MP)}{Cores.RESET}")
         print(f"{Cores.AZUL}Custo MP: {self.custo}{Cores.RESET}")
 
 def usarmagia(heroi, inimigo):
@@ -47,7 +49,7 @@ def usarmagia(heroi, inimigo):
         return False
 
     heroi.mana -= magia.custo
-    danobruto = magia.dano + heroi.manamax * 0.3
+    danobruto = magia.dano + heroi.manamax * PROPORCAO_MP
     ataquefinal = calcular_dano(danobruto, inimigo.defesa_magica)      #magia é reduzida pela resistência mágica
     inimigo.vida -= ataquefinal
     print(f"{Cores.AZUL}  Você lançou {magia.nome} e causou {ataquefinal} de dano em{Cores.RESET} {inimigo.nome}")
@@ -55,12 +57,12 @@ def usarmagia(heroi, inimigo):
     return True
 
 listamagias = [
-    # Nome, Dano, Custo MP, Nível Requisito
-    magias("1", "Chamas de Fogo", 22, 18, 2),
-    magias("2", "Espinho de Gelo", 45, 30, 4),
-    magias("3", "Bola de fogo", 75, 48, 6),
-    magias("4", "Relâmpago Arcano", 115, 68, 10),
-    magias("5", "Cometa Sombrio", 160, 95, 14),
+    # Nome, Dano, Custo MP, Nível Requisito  /  Custos diminuídos: eram 18, 30, 48, 68 e 95
+    magias("1", "Chamas de Fogo", 22, 15, 2),
+    magias("2", "Espinho de Gelo", 45, 25, 4),
+    magias("3", "Bola de fogo", 75, 38, 6),
+    magias("4", "Relâmpago Arcano", 115, 54, 10),
+    magias("5", "Cometa Sombrio", 160, 75, 14),
 ]
 
 magia_boss = [

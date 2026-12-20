@@ -7,6 +7,10 @@ from habilidades import usarfoco , listahabilidades
 levantou_defesa = False
 usou_habilidade = False
 
+# Defender não servia pra nada além de segurar dano. Agora também recupera um pouco, assim vale a pena defender e preparar o próximo golpe
+DEFENDER_FURIA = 10     # Fúria extra ao defender
+DEFENDER_MANA = 0.10    # 10% do MP máximo ao defender
+
 def combateini(heroi, inimigo):   # Heroi e inimigo dentro do parenteses, recebem os dados que foram enviados em ordem no parenteses do main
 
     while True:
@@ -81,12 +85,15 @@ def combatesys(heroi, inimigo):
                     turnojogador = True
                     global levantou_defesa
                     levantou_defesa = True
+                    heroi.foco = int(min(heroi.focomax, heroi.foco + DEFENDER_FURIA))
+                    heroi.mana = int(min(heroi.manamax, heroi.mana + heroi.manamax * DEFENDER_MANA))
+                    print(f"\n  Você levanta a guarda e respira: +{DEFENDER_FURIA} de Fúria e +{int(heroi.manamax * DEFENDER_MANA)} de MP")
 
                 elif lutar == "3":
-                    if heroi.mana >= 18:
+                    if heroi.mana >= 15:        # Custo da magia mais barata
                         turnojogador = usarmagia(heroi, inimigo)
                     else:
-                        print("\n  Você precisa de pelo menos 25 de mana!")
+                        print("\n  Você precisa de pelo menos 15 de mana!")
                         input("\n  Pressione ENTER para continuar...")
 
                 elif lutar == '4':

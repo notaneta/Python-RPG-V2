@@ -105,6 +105,9 @@ class Boss(Monstro):
         self.skill_stun = False
         self.usadas = set()     # Guarda o NOME de cada habilidade/aviso que já aconteceu nessa luta.
                                 # Com um habilidade_usada só, a primeira habilidade de um boss bloqueava a segunda
+        self.sangramento = 0        # Adagas do Mercenário
+        self.maldicao_turnos = 0    # Maldição do Necromante
+        self.maldicao_recarga = 0
 
     def usar_habilidade(self, heroi):
         if self.habilidade_usada == False:
@@ -247,11 +250,11 @@ def lamento_final(heroi, boss):
         boss.usadas.add("lamento")      # CORRIGIDO: usava o habilidade_usada, que o eco_dos_mortos já tinha ligado aos 50%. Nunca acontecia
         print(pintar(f"\n{boss.nome}: Você não é nada", Cores.VERMELHO))
         print(pintar(f"{boss.nome} usou Lamento Final.", Cores.VERMELHO))
-        cura = int(boss.vidamax * 0.40)
+        cura = int(boss.vidamax * 0.35)
         boss.vida = cura
         print(pintar(f"\n{boss.nome} teve a vida recuperada para {cura}", Cores.VERMELHO))
-        boss.ataque += 30
-        print(pintar(f"\n{boss.nome} teve o ataque aumentado em 30", Cores.VERMELHO))
+        boss.ataque += 20
+        print(pintar(f"\n{boss.nome} teve o ataque aumentado em 20", Cores.VERMELHO))
         input("\nPressione ENTER para continuar...\n")
 
 def ultima_resistencia(heroi, boss):
@@ -265,10 +268,10 @@ def ultima_resistencia(heroi, boss):
         input("\nPressione ENTER para continuar...\n")
     # Ideia original: "cura de emergência de 20% do HP total e dobra seu ataque". A parte de dobrar o ataque ainda não foi feita
 
-magias_do_boss = [  # nome, dano, 
-    ("BOLA DE FOGO", 95), # Dano aumentado
-    ("RELAMPAGO ARCANO", 128), # Dano aumentado
-    ("COMETA SOMBRIO", 165),  # Dano aumentado
+magias_do_boss = [  # nome, dano / Eram 95, 128 e 165. Como ignora a defesa, doía demais pra vida que o herói tem de verdade nessa parte
+    ("BOLA DE FOGO", 45),
+    ("RELAMPAGO ARCANO", 60),
+    ("COMETA SOMBRIO", 75),
 ]
 
 def copia_magias(heroi, boss):
@@ -318,6 +321,63 @@ def execuçao_sombria(heroi, boss):
         print(pintar("A EXECUÇÃO SOMBRIA vem no próximo turno. Defenda-se!", Cores.VERMELHO))
         input("\nPressione ENTER para continuar...")
 
+def adagas_sangrentas(heroi, boss):     # Mercenário: ideia do pessoal dos comentários
+    if "adagas" not in boss.usadas and boss.vida <= boss.vidamax * 0.60:
+        boss.usadas.add("adagas")
+        boss.sangramento = 3
+        dialogo(f"{boss.nome}: Vamos ver quanto tempo você aguenta sangrando.")
+        print(pintar(f"\n[ALERTA] {boss.nome} lançou ADAGAS SANGRENTAS! Você vai sangrar por 3 turnos.", Cores.VERMELHO))
+        input("\nPressione ENTER para continuar...")
+
+    if boss.sangramento > 0:
+        dano = max(1, int(heroi.vidamax * 0.06))        # 6% da vida máxima, assim dói igual em qualquer nível. Ignora defesa e Defender
+        heroi.vida -= dano
+        boss.sangramento -= 1
+        print(pintar(f"\nO sangramento causou {dano} de dano. Turnos restantes: {boss.sangramento}", Cores.VERMELHO))
+        input("\nPressione ENTER para continuar...")
+
+def roubo_veloz(heroi, boss):       # Mercenário: rouba uma poção e bebe, se não tiver poção vira golpe crítico
+    if "roubo" in boss.usadas or boss.vida > boss.vidamax * 0.40:
+        return
+    boss.usadas.add("roubo")
+
+    pocao = next((item for item in heroi.inventario if item.tipo == "vida"), None)
+
+    if pocao:
+        curado = int(min(pocao.cura, boss.vidamax - boss.vida))
+        boss.vida += curado
+        heroi.removeritem(pocao)
+        dialogo(f"{boss.nome} roubou sua {pocao.nome} e bebeu na sua frente!")
+        print(f"{Cores.VERDE}{boss.nome} recuperou {curado} de HP!{Cores.RESET}")
+    else:
+        dialogo(f"{boss.nome} tentou te roubar, mas você não tinha nenhuma poção de vida...")
+        dialogo("Então ele te acertou um golpe crítico!")
+        dano = dano_no_heroi(heroi, heroi.vidamax * 0.20, ignora_defesa=True)
+        heroi.vida -= dano
+        print(pintar(f"Você recebeu {dano} de dano crítico!", Cores.VERMELHO))
+
+    input("\nPressione ENTER para continuar...")
+
+def maldicao_sombria(heroi, boss):      # Necromante: ideia do pessoal dos comentários
+    # Dano da maldição que já está ativa
+    if boss.maldicao_turnos > 0:
+        dano = max(1, int(heroi.vidamax * 0.08))
+        heroi.vida -= dano
+        boss.maldicao_turnos -= 1
+        print(pintar(f"\nA maldição causou {dano} de dano. Turnos restantes: {boss.maldicao_turnos}", Cores.ROXO))
+        input("\nPressione ENTER para continuar...")
+
+    # Espera a recarga ou lança de novo
+    if boss.maldicao_recarga > 0:
+        boss.maldicao_recarga -= 1
+    elif boss.vida <= boss.vidamax * 0.60:
+        dialogo(f"{boss.nome}: Que os mortos segurem o seu corpo.")
+        print(pintar(f"\n[ALERTA] {boss.nome} lançou MALDIÇÃO! Você perde o próximo turno.", Cores.ROXO))
+        heroi.turnos_stun = 1
+        boss.maldicao_turnos = 2
+        boss.maldicao_recarga = 4
+        input("\nPressione ENTER para continuar...")
+
 
 # ============================================================
 # ZONA 1 — FLORESTA (Nv 1-4)
@@ -344,7 +404,7 @@ boss_floresta = [
 
     Boss("Lobo Superior",
          random.randint(460, 470),
-         random.randint(36, 44),    # era 48-56. Ele ataca 2 vezes por turno em frenesi
+         random.randint(34, 40),    # era 36-44 (e antes 48-56). Ele ataca 2 vezes por turno em frenesi
          random.randint(70, 80),
          random.randint(45, 55),
          [frenesi_lobo],
@@ -353,31 +413,44 @@ boss_floresta = [
 ]
 
 # ============================================================
+# REBALANCEAMENTO DA CAVERNA ATÉ O FINAL
+# O xplevel voltava para 40 toda vez que carregava o save, então o herói chegava no castelo no nível 40+ e passava por cima de tudo
+# Com o bug corrigido os números foram refeitos para o nível de verdade: caverna 8-9, montanha 12-13, castelo 16-18, abismo 19-20
+#                  ATAQUE ANTES   ATAQUE AGORA
+# Golem              72-82          58-64
+# Aranha Rainha      92-102         56-62
+# Dragão de Gelo    140-150         82-90
+# Ymir              158-168         82-90
+# Rei do Caos       220-240        102-110
+# Ultimo Rei        260-310        110-118
+# ============================================================
+
+# ============================================================
 # ZONA 2 — CAVERNA (Nv 5-9)
 # Área das carapaças: quase tudo aqui pede magia
 # ============================================================
 inimigos_caverna = [
-    Inimigo("Rato das Profundezas", random.randint(190, 230), random.randint(30, 36), random.randint(32, 42),  random.randint(45, 60)),                                         # Sem resistência
-    Inimigo("Besouro Blindado",     random.randint(240, 290), random.randint(34, 42), random.randint(40, 50), random.randint(55, 72), defesa=0.5),                              # Carapaça
-    Inimigo("Slime de Pedra",       random.randint(215, 260), random.randint(32, 38), random.randint(36, 46), random.randint(50, 66), defesa=0.4, defesa_magica=0.1),
-    Inimigo("Escorpião Gigante",    random.randint(225, 275), random.randint(38, 46), random.randint(42, 54), random.randint(60, 78), defesa=0.3, defesa_magica=0.1),
-    Inimigo("Orc",                  random.randint(290, 350), random.randint(42, 52), random.randint(52, 68), random.randint(75, 95), defesa=0.1, defesa_magica=0.3),         # Amuletos tribais: pede espada
+    Inimigo("Rato das Profundezas", random.randint(190, 230), random.randint(30, 36), random.randint(40, 52),  random.randint(45, 60)),                                         # Sem resistência
+    Inimigo("Besouro Blindado",     random.randint(240, 290), random.randint(34, 42), random.randint(52, 64), random.randint(55, 72), defesa=0.5),                              # Carapaça
+    Inimigo("Slime de Pedra",       random.randint(215, 260), random.randint(32, 38), random.randint(46, 58), random.randint(50, 66), defesa=0.4, defesa_magica=0.1),
+    Inimigo("Escorpião Gigante",    random.randint(225, 275), random.randint(38, 46), random.randint(54, 68), random.randint(60, 78), defesa=0.3, defesa_magica=0.1),
+    Inimigo("Orc",                  random.randint(290, 350), random.randint(42, 52), random.randint(66, 84), random.randint(75, 95), defesa=0.1, defesa_magica=0.3),         # Amuletos tribais: pede espada
 ]
 
 boss_caverna = [
     Boss("Golem Ancestral",
          random.randint(560, 570),
-         random.randint(72, 82),
-         random.randint(75, 80),     # Ouro cortado pela metade da caverna em diante (balanceamento)
+         random.randint(58, 64),
+         random.randint(110, 120),    # Subiu um pouco, sem o bug do xplevel faltava ouro pra montar a build
          random.randint(110, 120),
          [golem_defesa, golem_defesa_magica],
-         defesa=0.6,                # Era 0.8, a luta passava de 40 turnos na espada. Abaixo de 40% de vida inverte (golem_defesa_magica)
+         defesa=0.5,                # Era 0.6 (e antes 0.8), a luta passava de 40 turnos na espada. Abaixo de 40% de vida inverte (golem_defesa_magica)
          defesa_magica=0),
 
     Boss("Aranha Rainha das Profundezas",
-         random.randint(690, 700),
-         random.randint(92, 102),
-         random.randint(80, 85),
+         random.randint(640, 660),
+         random.randint(56, 62),
+         random.randint(130, 140),
          random.randint(120, 130),
          [casulo_sombrio, veneno_ancestral],
          defesa=0.1,
@@ -388,50 +461,50 @@ boss_caverna = [
 # ZONA 3 — MONTANHAS GELADAS (Nv 10-14)
 # ============================================================
 inimigos_montanhasgeladas = [
-    Inimigo("Águia Gigante",    random.randint(340, 410), random.randint(56, 68), random.randint(65, 82), random.randint(100, 130), defesa_magica=0.3),              # Rápida demais para magia
-    Inimigo("Espírito do Gelo", random.randint(370, 450), random.randint(62, 76), random.randint(72, 92), random.randint(115, 150), defesa=0.5),                     # Sem corpo: a espada atravessa
-    Inimigo("Slime de Gelo",    random.randint(420, 510), random.randint(60, 74), random.randint(82, 102), random.randint(130, 170), defesa=0.3, defesa_magica=0.2),
-    Inimigo("Líder Goblin",     random.randint(470, 580), random.randint(70, 86), random.randint(92, 118), random.randint(150, 195), defesa=0.3, defesa_magica=0.1),
-    Inimigo("Líder Orc",        random.randint(540, 660), random.randint(80, 98), random.randint(108, 135), random.randint(175, 230), defesa=0.2, defesa_magica=0.4),
+    Inimigo("Águia Gigante",    random.randint(340, 410), random.randint(52, 62), random.randint(80, 100), random.randint(100, 130), defesa_magica=0.3),              # Rápida demais para magia
+    Inimigo("Espírito do Gelo", random.randint(370, 450), random.randint(56, 66), random.randint(90, 112), random.randint(115, 150), defesa=0.5),                     # Sem corpo: a espada atravessa
+    Inimigo("Slime de Gelo",    random.randint(420, 510), random.randint(54, 64), random.randint(98, 122), random.randint(130, 170), defesa=0.3, defesa_magica=0.2),
+    Inimigo("Líder Goblin",     random.randint(470, 580), random.randint(60, 70), random.randint(108, 135), random.randint(150, 195), defesa=0.3, defesa_magica=0.1),
+    Inimigo("Líder Orc",        random.randint(540, 660), random.randint(64, 76), random.randint(125, 155), random.randint(175, 230), defesa=0.2, defesa_magica=0.4),
 ]
 
 boss_montanhasgeladas = [
     Boss("Dragão de Gelo",
-         random.randint(800, 880),
-         random.randint(140, 150),
-         random.randint(145, 150),
+         random.randint(820, 860),
+         random.randint(82, 90),
+         random.randint(190, 200),
          random.randint(240, 250),
          [furia_dragão],
-         defesa=0.4,                # Escamas
+         defesa=0.35,                # Escamas
          defesa_magica=0.2),
 
     Boss("Ymir, o Gigante de Gelo",
-         random.randint(1220, 1230),
-         random.randint(158, 168),
-         random.randint(150, 155),
+         random.randint(1080, 1120),
+         random.randint(82, 90),
+         random.randint(220, 230),
          random.randint(250, 260),
          [tempestade_Glacial],
          defesa=0.2,
-         defesa_magica=0.5),
+         defesa_magica=0.4),
 ]
 
 # ============================================================
-# ZONA 4 — CASTELO DO CAOS (Nv 15-20)
+# ZONA 4 — CASTELO DO CAOS (Nv 15-18)
 # Extremos: errar o tipo de ataque aqui custa caro
 # ============================================================
 inimigos_castelo = [
-    Inimigo("Espectro do Castelo",  random.randint(430, 530), random.randint(92, 112), random.randint(115, 145), random.randint(190, 240), defesa=0.6),                        # Fantasma: use magia
-    Inimigo("Bruxo do Caos",        random.randint(455, 560), random.randint(100, 120), random.randint(122, 152), random.randint(200, 255), defesa_magica=0.6),                 # Mago: use espada
-    Inimigo("Cavaleiro Corrompido", random.randint(500, 620), random.randint(85, 105),  random.randint(130, 160), random.randint(215, 270), defesa=0.5, defesa_magica=0.1),
-    Inimigo("Executor das Ruínas",  random.randint(630, 770), random.randint(108, 132), random.randint(155, 190), random.randint(255, 325), defesa=0.35, defesa_magica=0.15),
-    Inimigo("Guardião do Caos",     random.randint(700, 850), random.randint(120, 148), random.randint(180, 222), random.randint(295, 375), defesa=0.2, defesa_magica=0.5),
+    Inimigo("Espectro do Castelo",  random.randint(430, 530), random.randint(80, 94), random.randint(115, 145), random.randint(190, 240), defesa=0.6),                        # Fantasma: use magia
+    Inimigo("Bruxo do Caos",        random.randint(455, 560), random.randint(84, 98), random.randint(122, 152), random.randint(200, 255), defesa_magica=0.6),                 # Mago: use espada
+    Inimigo("Cavaleiro Corrompido", random.randint(500, 620), random.randint(78, 92),  random.randint(130, 160), random.randint(215, 270), defesa=0.5, defesa_magica=0.1),
+    Inimigo("Executor das Ruínas",  random.randint(630, 770), random.randint(88, 102), random.randint(155, 190), random.randint(255, 325), defesa=0.35, defesa_magica=0.15),
+    Inimigo("Guardião do Caos",     random.randint(700, 850), random.randint(94, 108), random.randint(180, 222), random.randint(295, 375), defesa=0.2, defesa_magica=0.5),
 ]
 
 boss_castelo_do_caos = [
     Boss(
         "Rei do Caos",
-        random.randint(1600, 1700),
-        random.randint(220, 240),
+        random.randint(1380, 1460),
+        random.randint(102, 110),
         random.randint(275, 280),
         random.randint(270, 280),
         [ultima_resistencia],
@@ -440,9 +513,9 @@ boss_castelo_do_caos = [
     ),
     Boss(
         "???",                       # boss especial (raid)
-        random.randint(1900, 2250),
+        random.randint(720, 800),
         random.randint(175, 210),
-        random.randint(300, 400),     # Era 1500-1900, dava pra comprar a loja inteira antes do Rei do Caos
+        random.randint(300, 400),     # Era 1500-1900, dava pra comprar a loja inteira antes do Rei do Caos / A vida também caiu, ela soma 250 no evento da Sombra
         random.randint(1300, 1700),
         [execuçao_sombria, copia_magias],
         defesa=0.25,
@@ -451,18 +524,18 @@ boss_castelo_do_caos = [
 ]
 
 # ============================================================
-# ZONA 5 — ABISMO (Nv 20+)
+# ZONA 5 — ABISMO (Nv 19+)
 # ============================================================
 boss_abismo = [
     Boss(
         "Ultimo Rei",
-        random.randint(3000, 3100),
-        random.randint(260, 310),
+        random.randint(1680, 1780),
+        random.randint(110, 118),
         random.randint(4000, 5000),
         random.randint(3500, 4500),
         [lamento_final, eco_dos_mortos],
         defesa=0.35,
-        defesa_magica=0.35
+        defesa_magica=0.25
     ),
 ]
 
@@ -477,13 +550,35 @@ Bandido = [
             random.randint(22, 30))
 ]
 
+# Aparece depois de lutar 3 vezes com os bandidos. Vida, ataque e recompensa são calculados no evento, conforme o nível do herói
+Mercenario = [
+    Boss("Mercenário",
+         random.randint(38, 48),
+         random.randint(32, 38),
+         random.randint(22, 32),
+         random.randint(22, 30),
+         [roubo_veloz, adagas_sangrentas]),
+]
+
+# Último inimigo da invasão da vila
+Necromante = [
+    Boss("Necromante",
+         random.randint(1150, 1250),
+         random.randint(104, 112),
+         random.randint(500, 600),
+         random.randint(1200, 1400),
+         [maldicao_sombria],
+         defesa=0.2,
+         defesa_magica=0.3),
+]
+
 boss_yeti = Boss(
     "Ymir, o Gigante de Gelo",
-    random.randint(1680, 1920),
-    random.randint(125, 148),
-    random.randint(475, 600),
-    random.randint(850, 1100),
+    random.randint(1150, 1250),
+    random.randint(84, 92),
+    random.randint(300, 350),
+    random.randint(450, 550),
     [tempestade_Glacial],
     defesa=0.2,
-    defesa_magica=0.5
+    defesa_magica=0.4
 )

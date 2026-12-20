@@ -1,5 +1,5 @@
 import random, copy
-from inimigos import boss_caverna, boss_montanhasgeladas, boss_floresta, inimigos_floresta, inimigos_caverna, boss_yeti, Bandido
+from inimigos import boss_caverna, boss_montanhasgeladas, boss_floresta, inimigos_floresta, inimigos_caverna, boss_yeti, Bandido, Mercenario, Necromante
 from itens import poçoes
 from combate import combatesys
 from lore import dialogo, copia_heroi_dialogo, copia_heroi_dialogo2
@@ -365,10 +365,21 @@ def evento_pedagio_forcado(heroi):
             print("\n  Líder dos Bandidos: 'Você não tem ouro suficiente?! Então vai pagar com a própria VIDA!'")
             input("\n  Pressione ENTER para puxar sua arma...")
             _iniciar_luta_pedagio(heroi)
+            progresso.lutas_bandidos += 1
     else:
         print("\n  Você se recusa a pagar e desembainha sua arma!")
         input("\n  Pressione ENTER para iniciar a batalha...")
         _iniciar_luta_pedagio(heroi)
+        progresso.lutas_bandidos += 1
+
+    if progresso.lutas_bandidos >= 3:       # Na 3ª luta o chefe deles vem cobrar
+        progresso.lutas_bandidos = 0
+        limpar_tela()
+        dialogo("  Você irritou o líder dos bandidos...")
+        dialogo("  Mercenário: Você derrotou muitos dos meus subordinados, e nos deve muito ouro!")
+        dialogo("  Mercenário: Quem você pensa que é? Vai ter que me enfrentar e pagar com a sua VIDA!")
+        input("\n  Pressione ENTER para puxar sua arma...")
+        _iniciar_luta_mercenario(heroi)
 
     input("\n  Pressione ENTER para continuar...")
 
@@ -394,7 +405,29 @@ def _iniciar_luta_pedagio(heroi):
 
     combatesys(heroi, inimigo)
     set_acampamento(True)
-    
+
+def _iniciar_luta_mercenario(heroi):
+    set_acampamento(False)
+
+    inimigo = copy.deepcopy(Mercenario[0])
+
+    # Mesma ideia do bandido, escala com o nível do herói, só que mais forte por ser o chefe deles
+    inimigo.vidamax = heroi.nivel * 35
+    inimigo.vida = inimigo.vidamax
+    inimigo.ataque = heroi.nivel * 5
+    inimigo.defesa = min(0.3, heroi.nivel * 0.02)
+    inimigo.defesa_magica = min(0.3, heroi.nivel * 0.02)
+
+    inimigo.ouro = heroi.nivel * 20
+    inimigo.xp = heroi.nivel * 25
+
+    print(f"\n  O {inimigo.nome} (Nível {heroi.nivel}) se prepara para atacar!")
+    print(f"  Status do Inimigo -> HP: {inimigo.vida} | Ataque: {inimigo.ataque} | {inimigo.texto_resistencias()}")
+    input("\n  Pressione ENTER para começar o combate...")
+
+    combatesys(heroi, inimigo)
+    set_acampamento(True)
+
 def evento_tempestade(heroi):
     print("\n  [EVENTO OBRIGATÓRIO] O tempo vira bruscamente e uma tempestade severa atinge seu acampamento!")
     print("  Sua tenda é levada pelo vento e a chuva gelada destrói sua fogueira.")
@@ -517,7 +550,7 @@ def evento_pesca_vila(heroi):
                 print("  Com isso se sentiu muito animado e devido a isso ganhou +5 XP")
                 input("  Pressione ENTER para continuar...")
                 heroi.xp += 5
-                heroi.ouro += 30
+                heroi.ouro += 15        # Dava 30 mas a mensagem fala 15
                 progresso.flags_eventos["evento2_concluido"] = True
                 return
 
@@ -631,7 +664,7 @@ def evento_festival_da_neve(heroi):
                 print("  Um Yeti Lendário apareceu e vai lutar contra você!")
                 input("  Pressione ENTER para continuar...")
 
-                boss = boss_yeti
+                boss = copy.deepcopy(boss_yeti)
 
                 combatesys(heroi, boss)
                 print("\n  Você derrotou o Yeti Lendário!")
@@ -693,9 +726,9 @@ def evento_sombra(heroi):
     sombra.nome = f"Sombra de {heroi.nome}"
     sombra.vida += 250                                                  # Inimigo mais forte
     sombra.vidamax += 250
-    sombra.defesa = min(0.6, heroi.nivel * 0.03)            # Escala com o nível do herói: nível 14 = 42%, nível 20 = 60% (máximo)
-    sombra.defesa_magica = min(0.6, heroi.nivel * 0.03)
-    sombra.ataque = int(heroi.ataque * 1.20)
+    sombra.defesa = min(0.4, heroi.nivel * 0.02)            # Escala com o nível do herói: nível 14 = 28%, nível 20 = 40% (máximo)
+    sombra.defesa_magica = min(0.4, heroi.nivel * 0.02)
+    sombra.ataque = int(heroi.ataque * 0.75)               # Era 1.20, mas ela ainda usa magia por cima do ataque normal
 
     while True:     # Adicionado pular história
         print("\n  Pular a história?")
@@ -717,31 +750,59 @@ def evento_sombra(heroi):
     progresso.flags_eventos["evento4_concluido"] = True
     progresso.final_verdadeiro = True
 
+def _chefe_da_raid(chefe, vida, ataque):        # Copia o chefe e deixa ele mais forte / Sem o deepcopy o bônus ficava no chefe original
+    chefe = copy.deepcopy(chefe)
+    chefe.vida += vida
+    chefe.vidamax += vida
+    chefe.ataque += ataque
+    chefe.nome = f"{Cores.AMARELO}{chefe.nome}{Cores.RESET}"
+    return chefe
+
+def _ajuda_dos_aldeoes(heroi):      # Pausa entre uma luta e outra da invasão
+    vida = int(min(heroi.vidamax * 0.40, heroi.vidamax - heroi.vida))
+    mana = int(min(heroi.manamax * 0.40, heroi.manamax - heroi.mana))
+    heroi.vida += vida
+    heroi.mana += mana
+    print(f"  Os aldeões correm para cuidar dos seus ferimentos. Você recuperou {vida} de HP e {mana} de MP")
+    input("  Pressione ENTER para continuar...\n")
+
 def evento_raid_vila_destruida(heroi):
 
     while progresso.flags_eventos["evento5_concluido"] == False:
-        from progresso import item_raid_vila
         print("  [EVENTO][PERIGO!] Você escuta alguns aldeões aflitos, parece que alguns monstros MUITO fortes estão prestes a tentar invadir a vila...")
         input("  Pressione ENTER para continuar...")
-        item_raid_vila
         set_acampamento(False)
         print("  Você fica para lutar...")
+        input("  Pressione ENTER para continuar...\n")
+
+        dialogo("  Você se depara com uma silhueta que parece já ter visto antes...")
+        dialogo(f"  {heroi.nome}: Você?")
+        input("  Pressione ENTER para continuar...\n")
+        combatesys(heroi, _chefe_da_raid(boss_floresta[0], 250, 10))        # Já inicia sistema de luta, evitando poder fugir da luta e evitando re-ligar o acampamento
+
+        limpar_tela()
+        dialogo(f"  {heroi.nome}: Algo está estranho, por que vocês estão aqui?")
+        _ajuda_dos_aldeoes(heroi)
+        combatesys(heroi, _chefe_da_raid(boss_caverna[0], 250, 10))
+
+        limpar_tela()
+        dialogo(f"  {heroi.nome}: Isso não está certo... Deve ter algo acontecendo e eu preciso acabar com isso")
+        _ajuda_dos_aldeoes(heroi)
+        combatesys(heroi, _chefe_da_raid(boss_montanhasgeladas[0], 250, 10))
+
+        # Depois dos 3 chefes aparece quem estava por trás de tudo
+        limpar_tela()
+        dialogo("  Após derrotar os inimigos você percebe que eles estão começando a se levantar novamente...")
+        dialogo("  Você vê o rastro de uma magia negra por perto, e seguindo você encontra um Rei Esqueleto, mas não um qualquer...")
+        dialogo("  Necromante Esqueleto: Você não tem chance contra meu exército, renda-se!")
+        dialogo(f"  {heroi.nome}: É o que veremos!")
+        _ajuda_dos_aldeoes(heroi)
+        chefe = copy.deepcopy(Necromante[0])
+        chefe.nome = f"{Cores.ROXO}{chefe.nome}{Cores.RESET}"
+        combatesys(heroi, chefe)
+
+        print("  Parabéns, você venceu o Rei Esqueleto e todo seu Exército!\n")
         input("  Pressione ENTER para continuar...")
-        chefe = boss_floresta[0]
-        chefe.vida += 500
-        chefe.ataque += 30 
-        chefe.nome = f"{Cores.AMARELO}{chefe.nome}{Cores.RESET}"
-        combatesys(heroi, chefe)        # Já inicia sistema de luta, evitando poder fugir da luta e evitando re-ligar o acampamento 
-        chefe = boss_caverna[0]
-        chefe.vida += 500
-        chefe.ataque += 30 
-        chefe.nome = f"{Cores.AMARELO}{chefe.nome}{Cores.RESET}"
-        combatesys(heroi, chefe)
-        chefe.vida += 500
-        chefe.ataque += 30 
-        chefe.nome = f"{Cores.AMARELO}{chefe.nome}{Cores.RESET}"
-        chefe = boss_montanhasgeladas[0]
-        combatesys(heroi, chefe)
             # Recompensa do jogador é ativada dentro da verificação do ferreiro
         progresso.item_raid_vila = True
         set_acampamento(True)

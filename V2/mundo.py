@@ -38,9 +38,9 @@ class Progressao:
             inimigo = copy.deepcopy(self.boss[0])
             inimigo.nome = f"{Cores.VERMELHO}{inimigo.nome}{Cores.RESET}"
 
-        # Desligar acampamento dentro do castelo
+        # Desligar acampamento dentro do castelo e do abismo (depois do Último Rei ele oferecia acampar, e a emboscada quebrava o jogo porque o abismo não tem inimigos)
         
-            if self == zona4_castelo_do_caos:
+            if self == zona4_castelo_do_caos or self == zona5_abismo:
             
                 from combate import set_acampamento
                 set_acampamento(False)

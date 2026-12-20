@@ -42,8 +42,8 @@ poçoes = [
     Pocao("5", "Elixir do Caos",500, 220, 1, "Cura quase total. Reservado para o Rei do Caos."),
 
     # --- Mana ---
-    Pocao("6", "Poção de Mana",  50,  40, 1, "Restaura 50 de MP",  tipo="mana"),
-    Pocao("7", "Elixir de Mana",150, 120, 1, "Restaura 150 de MP", tipo="mana"),
+    Pocao("6", "Poção de Mana",  50,  30, 1, "Restaura 50 de MP",  tipo="mana"),
+    Pocao("7", "Elixir de Mana",150,  85, 1, "Restaura 150 de MP", tipo="mana"),
 
     # --- Revive ---
     Pocao("8", "Pedra da Vida", 0, 350, 1, "Revive automaticamente com 50% da vida ao morrer (consumida ao usar)", tipo="revive"),
@@ -243,27 +243,27 @@ amuletos_defesa_exclusivos = {
     ],
 }
 
-mago_amuletos_mana = [
-    Amuletos_Mana("Amuleto do Aprendiz Arcano", "Cristal opaco que guarda o primeiro fio de magia.",           5,  25),
-    Amuletos_Mana("Amuleto da Fonte",           "Pequena nascente encantada, sempre a fluir.",                 8,  40),
-    Amuletos_Mana("Amuleto do Cristal",         "Cristal puro que armazena energia mágica lentamente.",       12,  60),
-    Amuletos_Mana("Amuleto do Estudioso",       "Feito para quem passa noites debruçado sobre grimórios.",    16,  85),
-    Amuletos_Mana("Amuleto do Sábio",           "Runas antigas sussurram segredos ao portador.",              22, 120),
-    Amuletos_Mana("Amuleto do Arcano",          "Concentra mana como um redemoinho silencioso.",              30, 175),
-    Amuletos_Mana("Amuleto do Éter",            "Toca o plano invisível de onde toda magia nasce.",           40, 260),
-    Amuletos_Mana("Amuleto do Infinito",        "Círculo sem fim, mana sem fim, preço sem fim.",              55, 400),
+mago_amuletos_mana = [      # Todos dão mais MP agora, quem gastava em mana ficava bem atrás de quem comprava ataque
+    Amuletos_Mana("Amuleto do Aprendiz Arcano", "Cristal opaco que guarda o primeiro fio de magia.",           8,  25),
+    Amuletos_Mana("Amuleto da Fonte",           "Pequena nascente encantada, sempre a fluir.",                12,  40),
+    Amuletos_Mana("Amuleto do Cristal",         "Cristal puro que armazena energia mágica lentamente.",       18,  60),
+    Amuletos_Mana("Amuleto do Estudioso",       "Feito para quem passa noites debruçado sobre grimórios.",    24,  85),
+    Amuletos_Mana("Amuleto do Sábio",           "Runas antigas sussurram segredos ao portador.",              32, 120),
+    Amuletos_Mana("Amuleto do Arcano",          "Concentra mana como um redemoinho silencioso.",              42, 175),
+    Amuletos_Mana("Amuleto do Éter",            "Toca o plano invisível de onde toda magia nasce.",           55, 260),
+    Amuletos_Mana("Amuleto do Infinito",        "Círculo sem fim, mana sem fim, preço sem fim.",              75, 400),
 ]
 
 amuletos_mana_exclusivos = {
     "Vila do vale verde": [],
     "Porto Azul": [
-        Amuletos_Mana("[Exclusivo] Pérola das Profundezas", "Pulsa com a maré e devolve mana ao portador.",       18, 220),
+        Amuletos_Mana("[Exclusivo] Pérola das Profundezas", "Pulsa com a maré e devolve mana ao portador.",       32, 220),
     ],
     "Vila da Neve": [
-        Amuletos_Mana("[Exclusivo] Núcleo Glacial", "Frio eterno condensado em mana pura.",                            35, 380),
+        Amuletos_Mana("[Exclusivo] Núcleo Glacial", "Frio eterno condensado em mana pura.",                            55, 380),
     ],
     "Aldeia Destruida": [
-        Amuletos_Mana("[Exclusivo] Selo Arcano do Caos", "Mana corrompida que ainda obedece a um mestre.",       55, 650),
-        Amuletos_Mana("[Exclusivo] Lágrima do Vazio",    "Vazia e infinita, dá mana em troca da alma.",         80, 1000),
+        Amuletos_Mana("[Exclusivo] Selo Arcano do Caos", "Mana corrompida que ainda obedece a um mestre.",       85, 650),
+        Amuletos_Mana("[Exclusivo] Lágrima do Vazio",    "Vazia e infinita, dá mana em troca da alma.",        120, 1000),
     ],
 }

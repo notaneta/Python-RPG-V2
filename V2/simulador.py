@@ -19,8 +19,8 @@ AMULETOS_ATAQUE = {1: 4, 3: 8, 5: 14, 6: 12, 8: 20, 10: 28, 12: 24, 15: 38, 16: 
 AMULETOS_DEFESA = {1: 3, 3: 5, 5: 9, 6: 12, 8: 14, 10: 20, 12: 24, 15: 28, 16: 42, 18: 38}
 
 # ---- Magias: nível, dano base, custo (copie do magias.py) ----
-MAGIAS = [(2, 22, 18), (4, 45, 30), (6, 75, 48), (10, 115, 68), (14, 160, 95)]
-PROPORCAO_MP = 0.3
+MAGIAS = [(2, 22, 15), (4, 45, 25), (6, 75, 38), (10, 115, 54), (14, 160, 75)]
+PROPORCAO_MP = 0.4
 
 ZONAS = [   # nome, nível esperado do herói, inimigos
     ("Floresta", 3,  I.inimigos_floresta + I.boss_floresta),

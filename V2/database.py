@@ -1,6 +1,6 @@
 # criar_banco.py
 import sqlite3, copy
-from heroi import Heroi
+from heroi import Heroi, xp_para_subir
 import progresso
 import vilas
 from caminhos import CAMINHO_BANCO
@@ -210,6 +210,11 @@ def salvar_heroi(heroi):
             VALUES (?, ?, ?)
         """, (slot_atual, nome, int(valor)))
 
+    # Contador dos bandidos vai na mesma tabela, assim não precisa apagar o banco antigo
+    cursor.execute("""
+        INSERT INTO eventos_heroi (heroi_id, nome_evento, concluido)
+        VALUES (?, ?, ?)
+    """, (slot_atual, "lutas_bandidos", progresso.lutas_bandidos))
 
     # Ferreiro
     cursor.execute("DELETE FROM ferreiro WHERE heroi_id = ?", (slot_atual,))
@@ -258,6 +263,7 @@ def carregar_heroi():
     heroi.defesa   = dados[9]
     heroi.foco     = dados[10]
     heroi.focogen  = dados[11]
+    heroi.xplevel  = xp_para_subir(heroi.nivel)     # CORRIGIDO: o xplevel não era salvo e voltava para 40, dava pra subir vários níveis só carregando o jogo
 
     nome_vila = dados[12]
     nome_zona = dados[13]
@@ -340,9 +346,12 @@ def carregar_heroi():
     cursor.execute("""
         SELECT nome_evento, concluido FROM eventos_heroi WHERE heroi_id = ?
     """, (slot_atual,))
+    progresso.lutas_bandidos = 0        # Save antigo não tem o contador, então começa do zero
     for nome, valor in cursor.fetchall():
         if nome in progresso.flags_eventos:
             progresso.flags_eventos[nome] = bool(valor)
+        elif nome == "lutas_bandidos":
+            progresso.lutas_bandidos = valor
 
 
     # Ferreiro

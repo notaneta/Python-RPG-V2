@@ -2,6 +2,12 @@ from util import limpar_tela, Cores
 from habilidades import listahabilidades
 from copy import deepcopy
 
+def xp_para_subir(nivel):       # XP que falta em cada nível: começa em 40 e sobe 22% por nível
+    xp = 40
+    for _ in range(nivel - 1):
+        xp = int(xp * 1.22)     # Era 1.30, o herói chegava no castelo no nível 12 em vez do 15
+    return xp
+
 class Personagem:
 
     def __init__(self, nome, vida, ataque, defesa, mana, ouro, nivel, xp, xplevel, foco):
@@ -50,7 +56,7 @@ class Personagem:
             self.defesa += 1
             self.xp -= self.xplevel
             self.nivel += 1
-            self.xplevel = int(self.xplevel * 1.22)     # Era 1.30, o herói chegava no castelo no nível 12 em vez do 15
+            self.xplevel = xp_para_subir(self.nivel)
 
             limpar_tela()
             print(f"\nParabéns você subiu para o nivel {self.nivel}!")
@@ -113,6 +119,7 @@ class Personagem:
 
     def mostrarmagias(self):   
         """Exibe todas as magias que o personagem possui."""
+        from magias import PROPORCAO_MP
         print(f"\n{Cores.AZUL}========== MAGIAS DE {self.nome.upper()} =========={Cores.RESET}")
         if not self.magiasaprendidas:
             print("Você não tem nenhuma magia.")
@@ -120,7 +127,7 @@ class Personagem:
             return
         for i, magia in enumerate(self.magiasaprendidas, start=1):
             print(
-                f"{Cores.AZUL}{i} - {magia.nome:<18}{Cores.RESET} | Dano: {int(magia.dano + self.manamax * 0.3):<2} | {Cores.AZUL}MP {magia.custo}{Cores.RESET}")
+                f"{Cores.AZUL}{i} - {magia.nome:<18}{Cores.RESET} | Dano: {int(magia.dano + self.manamax * PROPORCAO_MP):<2} | {Cores.AZUL}MP {magia.custo}{Cores.RESET}")
 
         print("==========================================")
 

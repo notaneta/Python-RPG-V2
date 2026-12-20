@@ -13,4 +13,5 @@ final_verdadeiro = False
 item_raid_vila = False
 dialogo2_boss = False
 avancar_jogo = True
+lutas_bandidos = 0      # Quantas vezes o jogador lutou com os bandidos do pedágio / Na 3ª vez o Mercenário aparece
 
