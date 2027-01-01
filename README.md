@@ -37,3 +37,17 @@ Esse é um projeto pessoal de aprendizado — cada sistema aqui foi uma
 desculpa para aprender um conceito novo de Python: POO, SQLite,
 manipulação de estado entre módulos, controle de fluxo mais complexo
 e organização de projeto em múltiplos arquivos.
+
+## Por que o Claude aparece nos contribuidores?
+
+Uso o Claude, uma IA da Anthropic, como professor e assistente neste
+projeto. Ele me explica conceitos de Python, revisa meu código e, em
+algumas partes, também escreveu código a meu pedido, principalmente nas
+atualizações mais recentes: correção de bugs, balanceamento e coisas do tipo.
+
+O nome dele entrou na lista por causa de um commit de limpeza do
+repositório, que foi registrado com coautoria.
+
+A base do jogo, as ideias, a história e as decisões são minhas, junto
+com as sugestões do pessoal do canal. O objetivo continua o mesmo:
+aprender programação construindo algo de verdade.
